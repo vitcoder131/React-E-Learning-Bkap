@@ -1,12 +1,11 @@
 import axios from "axios";
-
 const axiosClient = axios.create({
-  baseURL: "http://localhost:8080",
+  baseURL: "http://localhost:8080", // Đảm bảo API baseURL đúng
   headers: {
     "Content-Type": "application/json",
   },
-  withCredentials: false, // Set to false for cross-origin requests
-  timeout: 10000, // 10 giây timeout
+  withCredentials: true, // Đặt lại thành true nếu bạn cần gửi cookie
+  timeout: 10000, // Thời gian chờ 10 giây
 });
 
 // Interceptor request - log request
