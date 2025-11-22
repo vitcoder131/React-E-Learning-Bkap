@@ -1,9 +1,56 @@
 import axios from "axios";
 
 const axiosClient = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || "http://localhost:8080/api",
-  headers: { "Content-Type": "application/json" },
-  timeout: 10000,
+  baseURL: "http://localhost:8080",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  withCredentials: false, // Set to false for cross-origin requests
+  timeout: 10000, // 10 giây timeout
 });
+
+// Interceptor request - log request
+axiosClient.interceptors.request.use(
+  (config) => {
+    console.log(`📤 Request: ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`);
+    return config;
+  },
+  (error) => {
+    console.error("🔴 Request Error:", error);
+    return Promise.reject(error);
+  }
+);
+
+// Interceptor response - xử lý response và error
+axiosClient.interceptors.response.use(
+  (response) => {
+    console.log(`✅ Response OK:`, response.status, "data type:", typeof response.data);
+    
+    // Response data đã là object rồi, không cần parse
+    if (typeof response.data === 'string') {
+      try {
+        // Chỉ parse nếu thực sự là string
+        const parsed = JSON.parse(response.data);
+        response.data = parsed;
+        console.log(`✅ Parsed JSON string to object:`, response.data);
+      } catch (e) {
+        console.warn(`⚠️ Failed to parse response as JSON, keeping as is:`, e);
+        // Giữ nguyên string nếu không parse được
+      }
+    }
+    
+    return response;
+  },
+  (error) => {
+    console.error("🔴 API Error:", {
+      message: error.message,
+      status: error.response?.status,
+      data: error.response?.data,
+      url: error.config?.url,
+      fullError: error,
+    });
+    return Promise.reject(error);
+  }
+);
 
 export default axiosClient;

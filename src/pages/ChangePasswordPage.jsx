@@ -14,8 +14,10 @@ import {
   Divider
 } from "@mui/material";
 import { Lock, Security, Key } from "@mui/icons-material";
+import { useScrollToTop } from "../hooks/useScrollToTop";
 
 export default function ChangePasswordPage() {
+  useScrollToTop();
   const [pwd, setPwd] = useState({ old: "", new1: "", new2: "" });
   const [snack, setSnack] = useState({ open: false, message: "", severity: "success" });
 

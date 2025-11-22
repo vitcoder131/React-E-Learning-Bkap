@@ -2,8 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Typography, List, ListItem, ListItemText } from "@mui/material";
 import lessonApi from "../api/lessonApi";
 import { useParams } from "react-router-dom";
+import { useScrollToTop } from "../hooks/useScrollToTop";
 
 export default function LessonPage() {
+  useScrollToTop();
   const { id } = useParams();
   const [lessons, setLessons] = useState([]);
 

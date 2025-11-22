@@ -1,257 +1,558 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
-  Typography,
-  Box,
-  CircularProgress,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Divider,
-  Paper,
-  Grid
-} from "@mui/material";
-import { ArrowBack, Download, VideoLibrary } from "@mui/icons-material";
-import { useParams, useNavigate } from "react-router-dom";
+  Plus,
+  Search,
+  Filter,
+  MoreVertical,
+  Edit,
+  Trash2,
+  Eye,
+  Users,
+  Star,
+  Clock,
+  DollarSign,
+  BookOpen,
+  TrendingUp,
+  Grid3x3,
+  List,
+  Award,
+  PlayCircle,
+  FileText,
+  CheckCircle,
+  AlertCircle
+} from "lucide-react";
+import courseApi from "../../api/courseApi";
 
-export default function InstructorLessonPage() {
-  const { id } = useParams();
+// Props: onNavigate - function để điều hướng, format: onNavigate(path, courseId)
+export default function InstructorCoursesPage({ onNavigate }) {
   const navigate = useNavigate();
-
-  const [lesson, setLesson] = useState(null);
+  const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [viewMode, setViewMode] = useState("grid"); // grid or list
+  const [menuOpen, setMenuOpen] = useState(null);
 
-  // ===== MOCK API =====
-  useEffect(() => {
-    setTimeout(() => {
-      setLesson({
-        id,
-        title: "Giới thiệu về ReactJS",
-        description:
-          "Bài giảng cung cấp tổng quan về ReactJS, lịch sử phát triển và các khái niệm cơ bản.",
-        duration: "15:30",
-        type: "video",
-        file_url:
-          "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
-        course: { id: 1, title: "Lập trình ReactJS cơ bản" },
-        content: `
-          <b>Giới thiệu nội dung:</b>
-          <ul>
-            <li>Lịch sử React</li>
-            <li>Virtual DOM</li>
-            <li>Components</li>
-            <li>Props - State - Lifecycle</li>
-          </ul>
-
-          <b>Tài liệu tham khảo:</b><br/>
-          https://reactjs.org/docs
-        `,
-        updated_at: "2025-01-11"
-      });
-      setLoading(false);
-    }, 600);
-  }, [id]);
-
-  const handleDownload = () => {
-    const link = document.createElement("a");
-    link.href = lesson.file_url;
-    link.download = lesson.title + ".mp4";
-    link.click();
+  // Hàm xử lý điều hướng
+  const handleNavigate = (path, courseId = null) => {
+    if (path === 'detail' && courseId) {
+      navigate(`/instructor/course/${courseId}`);
+    } else if (path === 'create') {
+      navigate('/instructor/course/create');
+    } else if (path === 'edit' && courseId) {
+      navigate(`/instructor/course/${courseId}/edit`);
+    } else if (onNavigate) {
+      onNavigate(path, courseId);
+    } else {
+      // Fallback nếu không có onNavigate prop
+      console.log('Navigate to:', path, courseId ? `Course ID: ${courseId}` : '');
+      if (courseId) {
+        alert(`Điều hướng đến chi tiết khóa học ID: ${courseId}`);
+      }
+    }
   };
 
-  if (loading)
+  // ===== FETCH COURSES FROM BACKEND =====
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        setLoading(true);
+        // Gọi API lấy tất cả khóa học
+        const response = await courseApi.getAll();
+        
+        console.log('InstructorCoursesPage - Full API Response:', response);
+        
+        // Xử lý response - có thể là array trực tiếp hoặc object có chứa data
+        let courseData = [];
+        if (Array.isArray(response)) {
+          // Trường hợp response trả về array trực tiếp
+          courseData = response;
+        } else if (response && response.data && Array.isArray(response.data)) {
+          // Trường hợp response là object có chứa data array
+          courseData = response.data;
+        } else {
+          console.warn('⚠️ Định dạng response không mong đợi:', response);
+          courseData = [];
+        }
+        
+        setCourses(courseData);
+        console.log('✅ Courses loaded:', courseData.length, 'items');
+        
+      } catch (error) {
+        console.error("❌ Lỗi tải khóa học:", error.message);
+        console.error("❌ Full error:", error);
+        setCourses([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchCourses();
+  }, []);
+
+  // ===== FILTER & SEARCH =====
+  const filteredCourses = courses.filter(course => {
+    const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         course.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesFilter = filterStatus === "all" || course.status === filterStatus;
+    return matchesSearch && matchesFilter;
+  });
+
+  // ===== STATS =====
+  const totalStudents = courses.reduce((sum, c) => sum + (c.students || 0), 0);
+  const totalRevenue = courses.reduce((sum, c) => sum + (c.revenue || 0), 0);
+  const publishedCourses = courses.filter(c => c.status === 'published').length;
+  const avgRating = courses.length > 0 
+    ? (courses.reduce((sum, c) => sum + (c.rating || 0), 0) / courses.filter(c => c.rating > 0).length).toFixed(1)
+    : 0;
+
+  if (loading) {
     return (
-      <Box sx={{ textAlign: "center", p: 5 }}>
-        <CircularProgress />
-      </Box>
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-600"></div>
+      </div>
     );
+  }
 
   return (
-    <Box sx={{ p: 4, maxWidth: 1300, mx: "auto" }}>
-      {/* ===== BACK BUTTON ===== */}
-      <Button
-        startIcon={<ArrowBack />}
-        onClick={() => navigate(`/instructor/courses/${lesson.course.id}`)}
-        sx={{
-          mb: 3,
-          textTransform: "none",
-          borderRadius: 3,
-          px: 2,
-          py: 0.8,
-          fontWeight: 600
-        }}
-      >
-        Quay lại khóa học
-      </Button>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        {/* ===== HEADER ===== */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-gray-800 mb-2">Slide & Bài giảng của tôi</h1>
+         
+        </div>
 
-      {/* ===== HEADER CARD ===== */}
-      <Card
-        elevation={0}
-        sx={{
-          mb: 4,
-          p: 4,
-          borderRadius: 4,
-          background: "white",
-          boxShadow:
-            "0 24px 48px rgba(0,0,0,0.05), 0 10px 20px rgba(0,0,0,0.04)",
-        }}
-      >
-        <Typography variant="h4" fontWeight={700} sx={{ mb: 1 }}>
-          {lesson.title}
-        </Typography>
-
-        <Typography color="text.secondary" sx={{ mb: 3, maxWidth: "85%" }}>
-          {lesson.description}
-        </Typography>
-
-        <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mb: 2 }}>
-          <Chip
-            icon={<VideoLibrary />}
-            label="Video bài giảng"
-            color="primary"
-            sx={{ borderRadius: 2 }}
+        {/* ===== STATS CARDS ===== */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <StatsCard 
+            icon={<BookOpen className="w-6 h-6" />}
+            label="Tổng Slide & Bài giảng"
+            value={courses.length}
+            subValue={`${publishedCourses} đã xuất bản`}
+            color="blue"
           />
-          <Chip
-            label={`Thời lượng: ${lesson.duration}`}
-            sx={{ borderRadius: 2 }}
+          <StatsCard 
+            icon={<Users className="w-6 h-6" />}
+            label="Tổng học viên"
+            value={totalStudents.toLocaleString()}
+            subValue="Đang hoạt động"
+            color="purple"
           />
-          <Chip
-            label={lesson.course.title}
-            variant="outlined"
-            sx={{ borderRadius: 2 }}
+          <StatsCard 
+            icon={<DollarSign className="w-6 h-6" />}
+            label="Doanh thu"
+            value={`${(totalRevenue / 1000000).toFixed(1)}M₫`}
+            subValue="Tổng qua các khóa học"
+            color="green"
           />
-        </Box>
+          <StatsCard 
+            icon={<Star className="w-6 h-6" />}
+            label="Đánh giá TB"
+            value={avgRating || "N/A"}
+            subValue={`${courses.reduce((sum, c) => sum + (c.reviews || 0), 0)} đánh giá`}
+            color="yellow"
+          />
+        </div>
 
-        <Button
-          variant="contained"
-          startIcon={<Download />}
-          sx={{
-            borderRadius: 3,
-            textTransform: "none",
-            px: 3,
-            py: 1.3,
-            fontWeight: 600,
-            fontSize: 15
-          }}
-          onClick={handleDownload}
-        >
-          Tải xuống bài giảng
-        </Button>
-      </Card>
-
-      {/* ===== CONTENT AREA ===== */}
-      <Grid container spacing={4}>
-        {/* LEFT - VIDEO PLAYER */}
-        <Grid item xs={12} md={8}>
-          <Card
-            elevation={0}
-            sx={{
-              borderRadius: 4,
-              overflow: "hidden",
-              boxShadow:
-                "0 18px 38px rgba(0,0,0,0.06), 0 8px 18px rgba(0,0,0,0.04)"
-            }}
-          >
-            <video
-              controls
-              style={{
-                width: "100%",
-                borderRadius: "32px 32px 0 0",
-                background: "#000",
-                maxHeight: "460px",
-                objectFit: "cover",
-              }}
-            >
-              <source src={lesson.file_url} type="video/mp4" />
-            </video>
-
-            <Box sx={{ p: 3 }}>
-              <Typography variant="h6" fontWeight={700}>
-                Đang phát: {lesson.title}
-              </Typography>
-              <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-                Thời lượng: {lesson.duration}
-              </Typography>
-            </Box>
-          </Card>
-        </Grid>
-
-        {/* RIGHT SIDEBAR */}
-        <Grid item xs={12} md={4}>
-          {/* Nội dung bài giảng */}
-          <Card
-            elevation={0}
-            sx={{
-              mb: 3,
-              p: 3,
-              borderRadius: 4,
-              background: "white",
-              boxShadow:
-                "0 14px 32px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.04)"
-            }}
-          >
-            <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>
-              📝 Nội dung bài giảng
-            </Typography>
-
-            <Divider sx={{ mb: 2 }} />
-
-            <Paper
-              variant="outlined"
-              sx={{
-                p: 2.2,
-                borderRadius: 3,
-                background: "#fafafa",
-                maxHeight: 320,
-                overflowY: "auto"
-              }}
-            >
-              <div
-                dangerouslySetInnerHTML={{ __html: lesson.content }}
-                style={{ lineHeight: 1.7, fontSize: 15 }}
+        {/* ===== TOOLBAR ===== */}
+        <div className="bg-white rounded-2xl p-4 shadow-lg mb-6">
+          <div className="flex flex-col sm:flex-row gap-4">
+            {/* Search */}
+            <div className="flex-1 relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input 
+                type="text"
+                placeholder="Tìm kiếm khóa học..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
-            </Paper>
-          </Card>
+            </div>
 
-          {/* Thông tin bài giảng */}
-          <Card
-            elevation={0}
-            sx={{
-              p: 3,
-              borderRadius: 4,
-              background: "white",
-              boxShadow:
-                "0 14px 32px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.04)"
-            }}
-          >
-            <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>
-              ℹ️ Thông tin bài giảng
-            </Typography>
+            {/* Filter */}
+            <div className="flex gap-2">
+              <select 
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+                className="px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white cursor-pointer"
+              >
+                <option value="all">Tất cả ({courses.length})</option>
+                <option value="published">Đã xuất bản ({publishedCourses})</option>
+                <option value="draft">Bản nháp ({courses.length - publishedCourses})</option>
+              </select>
 
-            <Divider sx={{ mb: 2 }} />
+              {/* View Mode Toggle */}
+              <div className="flex gap-1 p-1 bg-gray-100 rounded-xl">
+                <button 
+                  onClick={() => setViewMode("grid")}
+                  className={`p-2 rounded-lg transition-colors ${
+                    viewMode === "grid" 
+                      ? "bg-white text-blue-600 shadow-sm" 
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                  title="Hiển thị dạng lưới"
+                >
+                  <Grid3x3 className="w-5 h-5" />
+                </button>
+                <button 
+                  onClick={() => setViewMode("list")}
+                  className={`p-2 rounded-lg transition-colors ${
+                    viewMode === "list" 
+                      ? "bg-white text-blue-600 shadow-sm" 
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                  title="Hiển thị dạng danh sách"
+                >
+                  <List className="w-5 h-5" />
+                </button>
+              </div>
 
-            <Info label="Loại" value="Video" />
-            <Info label="Thời lượng" value={lesson.duration} />
-            <Info label="Khóa học" value={lesson.course.title} />
-            <Info label="Cập nhật" value={lesson.updated_at} />
-          </Card>
-        </Grid>
-      </Grid>
-    </Box>
+              {/* Add Course Button */}
+              <button 
+                onClick={() => handleNavigate('create')}
+                className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-semibold hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center gap-2 whitespace-nowrap"
+              >
+                <Plus className="w-5 h-5" />
+                Tạo khóa học
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* ===== COURSES GRID/LIST ===== */}
+        {filteredCourses.length === 0 ? (
+          <div className="bg-white rounded-3xl p-12 text-center shadow-xl">
+            <BookOpen className="w-20 h-20 mx-auto mb-4 text-gray-300" />
+            <h3 className="text-2xl font-bold text-gray-800 mb-2">
+              {searchTerm ? "Không tìm thấy khóa học" : "Chưa có khóa học nào"}
+            </h3>
+            <p className="text-gray-600 mb-6">
+              {searchTerm 
+                ? "Thử tìm kiếm với từ khóa khác" 
+                : "Hãy tạo khóa học đầu tiên của bạn"}
+            </p>
+            {!searchTerm && (
+              <button 
+                onClick={() => handleNavigate('create')}
+                className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-semibold hover:shadow-xl transition-all inline-flex items-center gap-2"
+              >
+                <Plus className="w-5 h-5" />
+                Tạo khóa học mới
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className={
+            viewMode === "grid" 
+              ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              : "space-y-4"
+          }>
+            {filteredCourses.map((course) => (
+              viewMode === "grid" ? (
+                <CourseCardGrid 
+                  key={course.id} 
+                  course={course} 
+                  menuOpen={menuOpen}
+                  setMenuOpen={setMenuOpen}
+                  onView={() => handleNavigate('detail', course.id)}
+                  onEdit={() => handleNavigate('edit', course.id)}
+                  onDelete={async (courseId) => {
+                    if (window.confirm(`Bạn có chắc muốn xóa khóa học "${course.title}"?`)) {
+                      try {
+                        await courseApi.delete(courseId);
+                        setCourses(courses.filter(c => c.id !== courseId));
+                        alert('Đã xóa khóa học thành công');
+                      } catch (error) {
+                        alert('Lỗi khi xóa khóa học: ' + error.message);
+                      }
+                    }
+                  }}
+                />
+              ) : (
+                <CourseCardList 
+                  key={course.id} 
+                  course={course} 
+                  menuOpen={menuOpen}
+                  setMenuOpen={setMenuOpen}
+                  onView={() => handleNavigate('detail', course.id)}
+                  onEdit={() => handleNavigate('edit', course.id)}
+                  onDelete={async (courseId) => {
+                    if (window.confirm(`Bạn có chắc muốn xóa khóa học "${course.title}"?`)) {
+                      try {
+                        await courseApi.delete(courseId);
+                        setCourses(courses.filter(c => c.id !== courseId));
+                        alert('Đã xóa khóa học thành công');
+                      } catch (error) {
+                        alert('Lỗi khi xóa khóa học: ' + error.message);
+                      }
+                    }
+                  }}
+                />
+              )
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
-function Info({ label, value }) {
+// ===== STATS CARD COMPONENT =====
+function StatsCard({ icon, label, value, subValue, color }) {
+  const colorClasses = {
+    blue: "from-blue-500 to-blue-600",
+    purple: "from-purple-500 to-purple-600",
+    green: "from-green-500 to-green-600",
+    yellow: "from-yellow-500 to-yellow-600"
+  };
+
   return (
-    <Box
-      sx={{
-        display: "flex",
-        justifyContent: "space-between",
-        mb: 1.4,
-      }}
-    >
-      <Typography color="text.secondary">{label}</Typography>
-      <Typography fontWeight={600}>{value}</Typography>
-    </Box>
+    <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer">
+      <div className={`w-12 h-12 bg-gradient-to-br ${colorClasses[color]} rounded-xl flex items-center justify-center text-white mb-4 shadow-lg`}>
+        {icon}
+      </div>
+      <div className="text-3xl font-bold text-gray-800 mb-1">{value}</div>
+      <div className="text-sm text-gray-600 font-medium">{label}</div>
+      <div className="text-xs text-gray-500 mt-1">{subValue}</div>
+    </div>
+  );
+}
+
+// ===== COURSE CARD GRID VIEW =====
+function CourseCardGrid({ course, menuOpen, setMenuOpen, onView, onEdit, onDelete }) {
+  return (
+    <div className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 group">
+      {/* Image */}
+      <div 
+        className="relative h-48 overflow-hidden cursor-pointer"
+        onClick={onView}
+      >
+        <img 
+          src={course.image_url || 'https://via.placeholder.com/400x300?text=Course'} 
+          alt={course.title}
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+          onError={(e) => { e.target.src = 'https://via.placeholder.com/400x300?text=Course'; }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+        
+        {/* Status Badge */}
+        <div className="absolute top-3 left-3">
+          <span className={`px-3 py-1 rounded-full text-xs font-bold shadow-lg ${
+            course.status === 'published' 
+              ? 'bg-green-500 text-white' 
+              : 'bg-gray-600 text-white'
+          }`}>
+            {course.status === 'published' ? '✓ Đã xuất bản' : '📝 Bản nháp'}
+          </span>
+        </div>
+
+        {/* Menu Button */}
+        <button 
+          onClick={(e) => {
+            e.stopPropagation();
+            setMenuOpen(menuOpen === course.id ? null : course.id);
+          }}
+          className="absolute top-3 right-3 p-2 bg-white/95 hover:bg-white rounded-lg shadow-lg transition-all hover:scale-110"
+        >
+          <MoreVertical className="w-4 h-4 text-gray-700" />
+        </button>
+      </div>
+
+      {/* Content */}
+      <div className="p-5">
+        <div className="mb-3">
+          <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
+            {course.category?.name || 'Chưa phân loại'}
+          </span>
+        </div>
+
+        <h3 
+          className="font-bold text-gray-800 mb-2 line-clamp-2 cursor-pointer hover:text-blue-600 transition-colors min-h-[3.5rem]"
+          onClick={onView}
+        >
+          {course.title}
+        </h3>
+        
+        <p className="text-sm text-gray-600 mb-4 line-clamp-2 min-h-[2.5rem]">
+          {course.description}
+        </p>
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <Users className="w-4 h-4 flex-shrink-0" />
+            <span className="font-medium">{(course.students || 0).toLocaleString()}</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <PlayCircle className="w-4 h-4 flex-shrink-0" />
+            <span className="font-medium">{course.lessons || 0} bài</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <Star className="w-4 h-4 text-yellow-500 fill-yellow-500 flex-shrink-0" />
+            <span className="font-medium">{course.rating || "N/A"}</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <Clock className="w-4 h-4 flex-shrink-0" />
+            <span className="font-medium">{course.duration || "N/A"}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Dropdown Menu */}
+      {menuOpen === course.id && (
+        <div className="px-5 pb-5">
+          <div className="flex gap-2 pt-3 border-t border-gray-100">
+            <button 
+              onClick={onView}
+              className="flex-1 px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 text-sm"
+            >
+              <Eye className="w-4 h-4" />
+              Xem
+            </button>
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit();
+              }}
+              className="flex-1 px-3 py-2 bg-purple-50 hover:bg-purple-100 text-purple-600 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 text-sm"
+            >
+              <Edit className="w-4 h-4" />
+              Sửa
+            </button>
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(course.id);
+              }}
+              className="flex-1 px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 text-sm"
+            >
+              <Trash2 className="w-4 h-4" />
+              Xóa
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ===== COURSE CARD LIST VIEW =====
+function CourseCardList({ course, menuOpen, setMenuOpen, onView, onEdit, onDelete }) {
+  return (
+    <div className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 group">
+      <div className="flex flex-col sm:flex-row">
+        {/* Image */}
+        <div 
+          className="relative w-full sm:w-64 h-48 flex-shrink-0 overflow-hidden cursor-pointer"
+          onClick={onView}
+        >
+          <img 
+            src={course.image_url || 'https://via.placeholder.com/400x300?text=Course'} 
+            alt={course.title}
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+            onError={(e) => { e.target.src = 'https://via.placeholder.com/400x300?text=Course'; }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/40 to-transparent"></div>
+          
+          {/* Status Badge */}
+          <div className="absolute top-3 left-3">
+            <span className={`px-3 py-1 rounded-full text-xs font-bold shadow-lg ${
+              course.status === 'published' 
+                ? 'bg-green-500 text-white' 
+                : 'bg-gray-600 text-white'
+            }`}>
+              {course.status === 'published' ? '✓ Đã xuất bản' : '📝 Bản nháp'}
+            </span>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 p-6">
+          <div className="flex items-start justify-between mb-3">
+            <div className="flex-1">
+              <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
+                {course.category?.name || 'Chưa phân loại'}
+              </span>
+              <h3 
+                className="font-bold text-xl text-gray-800 mt-2 mb-2 cursor-pointer hover:text-blue-600 transition-colors"
+                onClick={onView}
+              >
+                {course.title}
+              </h3>
+              <p className="text-gray-600 line-clamp-2">
+                {course.description}
+              </p>
+            </div>
+
+            {/* Menu Button */}
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenuOpen(menuOpen === course.id ? null : course.id);
+              }}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors ml-4 flex-shrink-0"
+            >
+              <MoreVertical className="w-5 h-5 text-gray-600" />
+            </button>
+          </div>
+
+          {/* Stats Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-4">
+            <StatItem icon={<Users className="w-4 h-4" />} label="Học viên" value={(course.students || 0).toLocaleString()} />
+            <StatItem icon={<PlayCircle className="w-4 h-4" />} label="Bài giảng" value={course.lessons || 0} />
+            <StatItem icon={<Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />} label="Đánh giá" value={course.rating || "N/A"} />
+            <StatItem icon={<Clock className="w-4 h-4" />} label="Thời lượng" value={course.duration || "N/A"} />
+          </div>
+
+          {/* Dropdown Menu */}
+          {menuOpen === course.id && (
+            <div className="flex gap-2 pt-4 border-t border-gray-100">
+              <button 
+                onClick={onView}
+                className="flex-1 px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
+              >
+                <Eye className="w-4 h-4" />
+                Xem chi tiết
+              </button>
+              <button 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEdit();
+                }}
+                className="flex-1 px-4 py-2 bg-purple-50 hover:bg-purple-100 text-purple-600 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
+              >
+                <Edit className="w-4 h-4" />
+                Chỉnh sửa
+              </button>
+              <button 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete(course.id);
+                }}
+                className="flex-1 px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
+              >
+                <Trash2 className="w-4 h-4" />
+                Xóa
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== STAT ITEM COMPONENT =====
+function StatItem({ icon, label, value }) {
+  return (
+    <div className="flex items-center gap-2">
+      <div className="text-gray-600 flex-shrink-0">{icon}</div>
+      <div>
+        <div className="text-xs text-gray-500">{label}</div>
+        <div className="font-semibold text-gray-800">{value}</div>
+      </div>
+    </div>
   );
 }

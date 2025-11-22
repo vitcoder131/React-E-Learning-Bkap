@@ -25,14 +25,18 @@ const getCurrentUserRole = () => {
 export default function ProtectedRoute({ allowedRoles, children }) {
   const token = localStorage.getItem("token");
   
+  // 🔥 DEV MODE: Allow access to instructor pages without authentication for testing
+  const isDev = process.env.NODE_ENV === 'development';
+  const isInstructorPath = window.location.pathname.startsWith('/instructor');
+  
   // 1. Kiểm tra trạng thái đăng nhập
-  if (!token) {
-    // Nếu không có token, chuyển hướng đến trang Đăng nhập
-    return <Navigate to="/login" replace />;
+  if (!token && !(isDev && isInstructorPath)) {
+    // Nếu không có token và không phải dev mode instructor route, chuyển hướng đến trang Đăng nhập
+    return <Navigate to="/" replace />;
   }
 
   // 2. Kiểm tra vai trò nếu có yêu cầu
-  if (allowedRoles && allowedRoles.length > 0) {
+  if (allowedRoles && allowedRoles.length > 0 && token) {
     const userRole = getCurrentUserRole();
     
     // Nếu người dùng không có vai trò hoặc vai trò không nằm trong danh sách được phép

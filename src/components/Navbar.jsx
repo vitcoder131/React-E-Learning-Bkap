@@ -31,7 +31,8 @@ import {
   ExitToApp,
   VideoLibrary,
   Dashboard,
-  Notifications
+  Notifications,
+  CalendarToday // Thêm icon lịch
 } from "@mui/icons-material";
 import { useNavigate, useLocation } from "react-router-dom";
 import logo from "../assets/images/Aptech_Limited_Logo.svg.png";
@@ -86,7 +87,7 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
   }, []);
 
   // ===== MENU NGANG CƠ BẢN =====
-  const baseMenuItems = ["Trang chủ", "Giới thiệu", "Liên hệ", "Thư viện"];
+  const baseMenuItems = ["Trang chủ", "Giới thiệu", "Liên hệ"];
 
   // ===== MENU THEO ROLE =====
   const getRoleSpecificMenu = () => {
@@ -94,7 +95,8 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
     
     if (user.role === 'instructor') {
       return [
-        { label: "Khóa học", path: "/instructor/courses", icon: <VideoLibrary /> },
+        { label: "Slide", path: "/instructor/courses", icon: <VideoLibrary /> },
+        { label: "Lịch dạy", path: "/instructor/schedule", icon: <CalendarToday /> }, // Thêm lịch dạy
         { label: "Thông báo", path: "/instructor/notifications", icon: <Notifications /> }
       ];
     }
@@ -161,7 +163,6 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
       "Trang chủ": "/",
       "Giới thiệu": "/about",
       "Liên hệ": "/contact",
-      "Thư viện": "/library",
     };
     navigate(routeMap[item] || "/");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -195,7 +196,6 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
       "Trang chủ": "/",
       "Giới thiệu": "/about",
       "Liên hệ": "/contact",
-      "Thư viện": "/library",
     };
     return currentPath === map[item];
   };

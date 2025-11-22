@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Typography, List, ListItem, ListItemText, Box, CircularProgress, Button, Card, CardContent, Divider } from "@mui/material";
 import { useParams, useNavigate } from "react-router-dom";
+import { useScrollToTop } from "../../hooks/useScrollToTop";
 import lessonApi from "../../api/lessonApi";
 import activityApi from "../../api/activityApi";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
@@ -10,6 +11,7 @@ export default function StudentCourseDetailsPage() {
   const [lessons, setLessons] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  useScrollToTop();
 
   useEffect(() => {
     fetchLessons();

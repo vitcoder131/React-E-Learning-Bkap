@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useScrollToTop } from '../hooks/useScrollToTop';
+import authApi from '../api/authApi';
 
 export default function LoginPage({ onClose, switchToRegister }) {
+  useScrollToTop();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    email: '',
+    username: '',
     password: ''
   });
   const [isLoading, setIsLoading] = useState(false);
@@ -20,60 +23,99 @@ export default function LoginPage({ onClose, switchToRegister }) {
     e.preventDefault();
     setIsLoading(true);
     
-    console.log('Đăng nhập:', formData);
-    
     try {
-      // TODO: Gọi API đăng nhập thực tế
-      // const response = await loginApi(formData);
-      // const userData = response.data;
+      console.log('🔐 Starting login with username:', formData.username);
       
-      // GIẢ LẬP API CALL
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Call real API - send username directly
+      const response = await authApi.login({
+        username: formData.username,
+        password: formData.password
+      });
+
+      console.log('✅ Full login response:', response);
+      console.log('Response data:', response.data);
+
+      // Extract token from response - LoginResponse contains { token: "..." }
+      const token = response.data?.token;
       
-      // Xác định role dựa trên email
-      let userRole = 'student'; // mặc định là sinh viên thường
-      
-      if (formData.email.includes('admin@') || formData.email.includes('quantri')) {
-        userRole = 'admin';
-      } else if (formData.email.includes('giangvien@') || formData.email.includes('instructor')) {
-        userRole = 'instructor';
+      if (!token) {
+        console.error('❌ No token in response:', response.data);
+        throw new Error('Máy chủ không trả về token. Vui lòng thử lại.');
       }
-      // Email khác mặc định là student
-      
-      // Giả lập dữ liệu user
-      const userData = {
-        id: 1,
-        email: formData.email,
-        name: formData.email.split('@')[0],
-        role: userRole,
-        avatar: null
-      };
-      
-      console.log('Đăng nhập thành công với vai trò:', userRole);
-      
-      // Lưu thông tin user vào localStorage
-      localStorage.setItem('token', 'fake-jwt-token');
-      localStorage.setItem('user', JSON.stringify(userData));
+
+      console.log('🎫 Token extracted successfully');
+
+      // Save token to localStorage
+      localStorage.setItem('token', token);
       localStorage.setItem('isAuthenticated', 'true');
 
-      // 🔥 Dispatch custom event để Navbar cập nhật
-      window.dispatchEvent(new CustomEvent('userLoginSuccess', { detail: userData }));
-      console.log('📢 Dispatched userLoginSuccess event');
+      // Parse JWT to get user info
+      try {
+        const parts = token.split('.');
+        if (parts.length !== 3) {
+          throw new Error('Invalid token format');
+        }
+
+        const base64Url = parts[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(
+          atob(base64)
+            .split('')
+            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join('')
+        );
+        const decodedToken = JSON.parse(jsonPayload);
+        console.log('📋 Decoded JWT payload:', decodedToken);
+        
+        // Save user info
+        const userData = {
+          username: formData.username,
+          ...decodedToken
+        };
+        localStorage.setItem('user', JSON.stringify(userData));
+        console.log('💾 User data saved:', userData);
+      } catch (err) {
+        console.warn('⚠️ Could not decode JWT:', err);
+        // Still continue even if JWT decode fails
+      }
+
+      // Dispatch event for navbar update
+      window.dispatchEvent(new CustomEvent('userLoginSuccess', { 
+        detail: { username: formData.username } 
+      }));
       
-      // Đóng modal nếu có
+      console.log('✅ Login successful - redirecting to home');
+      
+      // Close modal if exists
       if (onClose) onClose();
       
-      // 🔥 CHỈNH SỬA: Điều hướng đúng theo role
-      if (userRole === 'admin') {
-        navigate('/admin-dashboard');
-      } else {
-        // Giảng viên và sinh viên đều về HomePage
-        navigate('/');
-      }
+      // Navigate to home
+      navigate('/');
       
     } catch (error) {
-      console.error('Lỗi đăng nhập:', error);
-      alert('Đăng nhập thất bại! Vui lòng kiểm tra lại email và mật khẩu.');
+      console.error('❌ Login error:', error);
+      console.error('Error details:', {
+        message: error.message,
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data,
+        config: error.config,
+      });
+      
+      // Get error message from response
+      let errorMessage = 'Đăng nhập thất bại!';
+      
+      if (error.response?.status === 403) {
+        errorMessage = 'Tên đăng nhập hoặc mật khẩu không đúng!';
+      } else if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      alert(`Lỗi: ${errorMessage}`);
     } finally {
       setIsLoading(false);
     }
@@ -99,7 +141,7 @@ export default function LoginPage({ onClose, switchToRegister }) {
     modalTitle: {
       fontSize: '32px',
       fontWeight: 700,
-      color: '#1976d2',
+      color: '#000000',
       marginBottom: '8px',
       letterSpacing: '-0.5px',
     },
@@ -107,12 +149,11 @@ export default function LoginPage({ onClose, switchToRegister }) {
       fontSize: '15px',
       fontWeight: 400,
       color: '#666666',
-      lineHeight: '1.4',
     },
     formContainer: {
       display: 'flex',
       flexDirection: 'column',
-      gap: '20px',
+      gap: '16px',
     },
     fieldWrapper: {
       marginBottom: '4px',
@@ -120,44 +161,35 @@ export default function LoginPage({ onClose, switchToRegister }) {
     inputLabel: {
       fontSize: '14px',
       fontWeight: 500,
-      color: '#1A1A1A',
+      color: '#333333',
       marginBottom: '8px',
       display: 'block',
     },
     inputField: {
       width: '100%',
       padding: '12px 16px',
-      borderRadius: '20px',
-      border: '1px solid #E0E0E0',
+      borderRadius: '8px',
+      border: '1px solid #D1D5DB',
       fontSize: '14px',
       boxSizing: 'border-box',
       outline: 'none',
-      backgroundColor: '#F5F5F5',
-      color: '#1A1A1A',
-      transition: 'all 0.2s ease',
-    },
-    inputFieldFocus: {
-      borderColor: '#1976d2',
       backgroundColor: '#FFFFFF',
-      boxShadow: '0 0 0 3px rgba(25, 118, 210, 0.1)',
+      color: '#000000',
+      transition: 'border-color 0.2s',
     },
     submitButton: {
-      backgroundColor: '#1976d2',
+      backgroundColor: '#2563EB',
       color: '#FFFFFF',
       padding: '12px',
-      borderRadius: '20px',
+      borderRadius: '8px',
       border: 'none',
       fontWeight: 600,
       cursor: 'pointer',
       fontSize: '15px',
       marginTop: '8px',
-      transition: 'all 0.2s ease',
+      transition: 'background-color 0.2s',
       position: 'relative',
       minHeight: '44px',
-    },
-    submitButtonHover: {
-      backgroundColor: '#1565c0',
-      transform: 'translateY(-1px)',
     },
     submitButtonDisabled: {
       backgroundColor: '#9CA3AF',
@@ -167,14 +199,12 @@ export default function LoginPage({ onClose, switchToRegister }) {
       textAlign: 'center',
       fontSize: '13px',
       marginTop: '6px',
-      color: '#666666',
     },
     switchLink: {
-      color: '#1976d2',
+      color: '#2563EB',
       fontWeight: 600,
       textDecoration: 'none',
       cursor: 'pointer',
-      margin: '0 4px',
     },
     forgotPassword: {
       textAlign: 'center',
@@ -190,29 +220,6 @@ export default function LoginPage({ onClose, switchToRegister }) {
       borderRadius: '50%',
       animation: 'spin 0.75s linear infinite',
     },
-    demoAccounts: {
-      marginTop: '20px',
-      padding: '16px',
-      backgroundColor: '#F5F5F5',
-      borderRadius: '12px',
-      fontSize: '12px',
-      color: '#666666',
-    },
-    demoTitle: {
-      fontWeight: 600,
-      marginBottom: '8px',
-      color: '#1A1A1A',
-    },
-    demoAccount: {
-      marginBottom: '4px',
-      cursor: 'pointer',
-      padding: '4px 8px',
-      borderRadius: '6px',
-      transition: 'background-color 0.2s',
-    },
-    demoAccountHover: {
-      backgroundColor: '#E0E0E0',
-    },
   };
 
   // Thêm CSS animation cho loading spinner
@@ -223,36 +230,26 @@ export default function LoginPage({ onClose, switchToRegister }) {
     }
   `;
 
-  const handleDemoLogin = (email, password) => {
-    setFormData({ email, password });
-  };
-
   return (
     <div>
       <style>{spinnerStyle}</style>
       
       <div style={styles.modalHeader}>
         <h2 style={styles.modalTitle}>BKAP-PPX</h2>
-        <p style={styles.modalSubtitle}>
-          Đăng nhập vào hệ thống E-learning BKAP-PPX
-        </p>
+        <p style={styles.modalSubtitle}>Đăng nhập vào hệ thống BKAP-PPX</p>
       </div>
 
       <form style={styles.formContainer} onSubmit={handleSubmit}>
         {/* Email Field */}
         <div style={styles.fieldWrapper}>
-          <label style={styles.inputLabel}>Email</label>
+          <label style={styles.inputLabel}>UserName</label>
           <input
-            style={{
-              ...styles.inputField,
-              ...(formData.email && styles.inputFieldFocus)
-            }}
-            type="email"
-            name="email"
-            value={formData.email}
+            style={styles.inputField}
+            type="text"
+            name="username"
+            value={formData.username}
             onChange={handleChange}
-            placeholder="Nhập địa chỉ email"
-            required
+            placeholder="Tên người dùng"
             disabled={isLoading}
           />
         </div>
@@ -261,16 +258,12 @@ export default function LoginPage({ onClose, switchToRegister }) {
         <div style={styles.fieldWrapper}>
           <label style={styles.inputLabel}>Mật khẩu</label>
           <input
-            style={{
-              ...styles.inputField,
-              ...(formData.password && styles.inputFieldFocus)
-            }}
+            style={styles.inputField}
             type="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
             placeholder="Nhập mật khẩu"
-            required
             disabled={isLoading}
           />
         </div>
@@ -282,8 +275,8 @@ export default function LoginPage({ onClose, switchToRegister }) {
             ...styles.submitButton,
             ...(isLoading && styles.submitButtonDisabled)
           }}
-          onMouseEnter={(e) => !isLoading && (e.target.style.backgroundColor = '#1565c0')}
-          onMouseLeave={(e) => !isLoading && (e.target.style.backgroundColor = '#1976d2')}
+          onMouseEnter={(e) => !isLoading && (e.target.style.backgroundColor = '#1D4ED8')}
+          onMouseLeave={(e) => !isLoading && (e.target.style.backgroundColor = '#2563EB')}
           disabled={isLoading}
         >
           {isLoading ? (
@@ -309,7 +302,7 @@ export default function LoginPage({ onClose, switchToRegister }) {
 
         {/* Switch to Register */}
         <div style={styles.switchText}>
-          <span>Bạn chưa có tài khoản? </span>
+          <span style={{ color: '#666666' }}>Bạn chưa có tài khoản? </span>
           <a 
             href="#" 
             onClick={handleSwitchToRegister}
@@ -317,35 +310,6 @@ export default function LoginPage({ onClose, switchToRegister }) {
           >
             Đăng ký ngay
           </a>
-        </div>
-
-        {/* Demo Accounts - 3 TÀI KHOẢN */}
-        <div style={styles.demoAccounts}>
-          <div style={styles.demoTitle}>Tài khoản demo:</div>
-          <div 
-            style={styles.demoAccount}
-            onMouseEnter={(e) => e.target.style.backgroundColor = '#E0E0E0'}
-            onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
-            onClick={() => handleDemoLogin('student@bkap.com', '123456')}
-          >
-            👨‍🎓 Sinh viên: student@bkap.com / 123456
-          </div>
-          <div 
-            style={styles.demoAccount}
-            onMouseEnter={(e) => e.target.style.backgroundColor = '#E0E0E0'}
-            onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
-            onClick={() => handleDemoLogin('giangvien@bkap.com', '123456')}
-          >
-            👨‍🏫 Giảng viên: giangvien@bkap.com / 123456
-          </div>
-          <div 
-            style={styles.demoAccount}
-            onMouseEnter={(e) => e.target.style.backgroundColor = '#E0E0E0'}
-            onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
-            onClick={() => handleDemoLogin('admin@bkap.com', '123456')}
-          >
-            👨‍💼 Admin: admin@bkap.com / 123456
-          </div>
         </div>
       </form>
     </div>

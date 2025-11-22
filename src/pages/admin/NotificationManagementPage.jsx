@@ -10,8 +10,10 @@ import {
   Alert,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
+import { useScrollToTop } from "../../hooks/useScrollToTop";
 
 export default function NotificationManagementPage() {
+  useScrollToTop();
   const [notifications, setNotifications] = useState([]);
   const [formData, setFormData] = useState({
     title: "",

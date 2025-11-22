@@ -21,6 +21,7 @@ import {
   Paper,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { useScrollToTop } from "../hooks/useScrollToTop";
 import { motion } from "framer-motion";
 import {
   PlayCircleOutline,
@@ -46,6 +47,7 @@ export default function CoursesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const navigate = useNavigate();
+  useScrollToTop();
 
   const categories = [
     { label: "Tất cả", value: "all", icon: <MenuBook /> },
@@ -127,16 +129,6 @@ export default function CoursesPage() {
         <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
           <motion.div initial="hidden" animate="visible" variants={fadeInUp}>
             <Stack alignItems="center" textAlign="center" spacing={3}>
-              <Chip
-                label="🎓 Thư viện khóa học"
-                sx={{
-                  bgcolor: "rgba(255,255,255,0.2)",
-                  color: "#fff",
-                  fontWeight: 600,
-                  fontSize: "14px",
-                  px: 2,
-                }}
-              />
               <Typography
                 variant="h2"
                 sx={{

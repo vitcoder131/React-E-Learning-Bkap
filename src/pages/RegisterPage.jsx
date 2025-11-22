@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useScrollToTop } from '../hooks/useScrollToTop';
+import authApi from '../api/authApi';
 
 export default function RegisterPage({ onClose, switchToLogin }) {
+  useScrollToTop();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     fullName: '',
@@ -10,33 +13,99 @@ export default function RegisterPage({ onClose, switchToLogin }) {
     confirmPassword: ''
   });
 
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
     });
+    setError(''); // Clear error when user starts typing
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     
     // Validate password match
     if (formData.password !== formData.confirmPassword) {
-      alert('Mật khẩu không khớp!');
+      setError('Mật khẩu không khớp!');
       return;
     }
 
-    console.log('Đăng ký:', formData);
-    
-    // TODO: Gọi API đăng ký ở đây
-    // const response = await registerApi(formData);
-    
-    // Giả lập đăng ký thành công
-    alert('Đăng ký thành công! Vui lòng đăng nhập.');
-    
-    // Chuyển sang màn hình đăng nhập
-    if (switchToLogin) {
-      switchToLogin();
+    // Validate password length
+    if (formData.password.length < 6) {
+      setError('Mật khẩu phải có ít nhất 6 ký tự!');
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      // Call real register API
+      console.log('📝 Registering with:', {
+        email: formData.email,
+        password: '***',
+        fullName: formData.fullName
+      });
+
+      const response = await authApi.register({
+        email: formData.email,
+        password: formData.password,
+        phone: formData.fullName
+      });
+
+      console.log('✅ Register response:', response);
+
+      alert('Đăng ký thành công! Vui lòng đăng nhập.');
+      
+      // Clear form
+      setFormData({
+        fullName: '',
+        email: '',
+        password: '',
+        confirmPassword: ''
+      });
+      
+      // Switch to login
+      if (switchToLogin) {
+        switchToLogin();
+      }
+      
+    } catch (error) {
+      console.error('❌ Register error:', error);
+      console.error('Error details:', {
+        message: error.message,
+        status: error.response?.status,
+        data: error.response?.data,
+      });
+      
+      // Get error message from response - handle different backend response formats
+      let errorMessage = 'Đăng ký thất bại!';
+      
+      if (error.response?.status === 400) {
+        // Bad request - likely username exists
+        if (typeof error.response.data === 'string') {
+          errorMessage = error.response.data;
+        } else if (error.response.data?.message) {
+          errorMessage = error.response.data.message;
+        } else {
+          errorMessage = 'Tên đăng nhập đã tồn tại hoặc dữ liệu không hợp lệ!';
+        }
+      } else if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (typeof error.response?.data === 'string') {
+        errorMessage = error.response.data;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      setError(`Lỗi: ${errorMessage}`);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -62,7 +131,7 @@ export default function RegisterPage({ onClose, switchToLogin }) {
     modalSubtitle: {
       fontSize: '15px',
       fontWeight: 400,
-      color: '#000000',
+      color: '#666666',
     },
     formContainer: {
       display: 'flex',
@@ -75,27 +144,27 @@ export default function RegisterPage({ onClose, switchToLogin }) {
     inputLabel: {
       fontSize: '14px',
       fontWeight: 500,
-      color: '#000000',
+      color: '#333333',
       marginBottom: '8px',
       display: 'block',
     },
     inputField: {
       width: '100%',
       padding: '12px 16px',
-      borderRadius: '20px',
-      border: '1px solid #E5E7EB',
+      borderRadius: '8px',
+      border: '1px solid #D1D5DB',
       fontSize: '14px',
       boxSizing: 'border-box',
       outline: 'none',
-      backgroundColor: '#F9F9F9',
+      backgroundColor: '#FFFFFF',
       color: '#000000',
       transition: 'border-color 0.2s',
     },
     submitButton: {
-      backgroundColor: '#60A5FA',
+      backgroundColor: '#2563EB',
       color: '#FFFFFF',
       padding: '12px',
-      borderRadius: '20px',
+      borderRadius: '8px',
       border: 'none',
       fontWeight: 600,
       cursor: 'pointer',
@@ -109,7 +178,7 @@ export default function RegisterPage({ onClose, switchToLogin }) {
       marginTop: '6px',
     },
     switchLink: {
-      color: '#F59E0B',
+      color: '#2563EB',
       fontWeight: 600,
       textDecoration: 'none',
       cursor: 'pointer',
@@ -124,6 +193,21 @@ export default function RegisterPage({ onClose, switchToLogin }) {
       </div>
 
       <form style={styles.formContainer} onSubmit={handleSubmit}>
+        {/* Error Message */}
+        {error && (
+          <div style={{
+            padding: '12px',
+            backgroundColor: '#FEE2E2',
+            border: '1px solid #FCA5A5',
+            borderRadius: '8px',
+            color: '#DC2626',
+            fontSize: '14px',
+            fontWeight: 500
+          }}>
+            {error}
+          </div>
+        )}
+
         {/* Full Name Field */}
         <div style={styles.fieldWrapper}>
           <label style={styles.inputLabel}>Họ và tên</label>
@@ -134,7 +218,7 @@ export default function RegisterPage({ onClose, switchToLogin }) {
             value={formData.fullName}
             onChange={handleChange}
             placeholder="Nhập họ và tên"
-            required
+            disabled={isLoading}
           />
         </div>
 
@@ -148,7 +232,7 @@ export default function RegisterPage({ onClose, switchToLogin }) {
             value={formData.email}
             onChange={handleChange}
             placeholder="Địa chỉ email"
-            required
+            disabled={isLoading}
           />
         </div>
 
@@ -162,8 +246,8 @@ export default function RegisterPage({ onClose, switchToLogin }) {
             value={formData.password}
             onChange={handleChange}
             placeholder="Nhập mật khẩu"
-            required
             minLength={6}
+            disabled={isLoading}
           />
         </div>
 
@@ -177,8 +261,8 @@ export default function RegisterPage({ onClose, switchToLogin }) {
             value={formData.confirmPassword}
             onChange={handleChange}
             placeholder="Nhập lại mật khẩu"
-            required
             minLength={6}
+            disabled={isLoading}
           />
         </div>
 
@@ -186,15 +270,16 @@ export default function RegisterPage({ onClose, switchToLogin }) {
         <button 
           type="submit"
           style={styles.submitButton}
-          onMouseEnter={(e) => e.target.style.backgroundColor = '#3B82F6'}
-          onMouseLeave={(e) => e.target.style.backgroundColor = '#60A5FA'}
+          onMouseEnter={(e) => !isLoading && (e.target.style.backgroundColor = '#1D4ED8')}
+          onMouseLeave={(e) => !isLoading && (e.target.style.backgroundColor = '#2563EB')}
+          disabled={isLoading}
         >
-          Đăng ký
+          {isLoading ? 'Đang đăng ký...' : 'Đăng ký'}
         </button>
 
         {/* Switch to Login */}
         <div style={styles.switchText}>
-          <span style={{ color: '#000000' }}>Bạn đã có tài khoản? </span>
+          <span style={{ color: '#666666' }}>Bạn đã có tài khoản? </span>
           <a 
             href="#" 
             onClick={handleSwitchToLogin}

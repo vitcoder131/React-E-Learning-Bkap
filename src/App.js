@@ -20,15 +20,14 @@ import ChangePasswordPage from "./pages/ChangePasswordPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 
-// ===== Library pages =====
-import LibraryPage from "./pages/LibraryPage";
-import LibraryDetailPage from "./pages/LibraryDetailPage";
+
 
 // ===== Instructor pages =====
 import InstructorCoursesPage from "./pages/instructor/InstructorCoursesPage";
 import InstructorCourseDetailsPage from "./pages/instructor/InstructorCourseDetailsPage";
 import InstructorLessonPage from "./pages/instructor/InstructorLessonPage";
 import InstructorNotificationsPage from "./pages/instructor/InstructorNotificationsPage";
+import InstructorTeachingSchedulePage from "./pages/instructor/InstructorTeachingschedulePage";
 
 // ===== Student pages =====
 import StudentCoursesPage from "./pages/CoursesPage";
@@ -90,79 +89,162 @@ function App() {
             <Route path="about" element={<AboutPage />} />
             <Route path="contact" element={<ContactPage />} />
 
-            {/* ===== Thư viện bài giảng (ĐÃ FIX) ===== */}
-            <Route path="library" element={<LibraryPage />} />
-            <Route path="library/:id" element={<LibraryDetailPage />} />
-
             {/* ===== Trang người dùng ===== */}
             <Route path="profile" element={<ProfilePage />} />
             <Route path="change-password" element={<ChangePasswordPage />} />
 
             {/* ===== Trang lỗi ===== */}
             <Route path="*" element={<NotFoundPage />} />
-
-            {/* ===== Instructor Routes (với Layout) ===== */}
-            <Route
-              path="/instructor/courses"
-              element={
-                <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                  <InstructorCoursesPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/instructor/courses/:id"
-              element={
-                <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                  <InstructorCourseDetailsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/instructor/lessons/:id"
-              element={
-                <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                  <InstructorLessonPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/instructor/notifications"
-              element={
-                <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                  <InstructorNotificationsPage />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* ===== Student Routes (với Layout) ===== */}
-            <Route
-              path="/student/courses"
-              element={
-                <ProtectedRoute allowedRoles={["student", "admin"]}>
-                  <StudentCoursesPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/student/courses/:id"
-              element={
-                <ProtectedRoute allowedRoles={["student", "admin"]}>
-                  <StudentCourseDetailsPage />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* ===== Admin Routes (với Layout) ===== */}
-            <Route
-              path="/admin-dashboard"
-              element={
-                <ProtectedRoute allowedRoles={["admin"]}>
-                  <AdminDashboardPage />
-                </ProtectedRoute>
-              }
-            />
           </Route>
+
+          {/* ===== Instructor Routes (NGOÀI Layout) ===== */}
+          <Route
+            path="/instructor/courses"
+            element={
+              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
+                <Layout
+                  setShowLogin={setShowLogin}
+                  setShowRegister={setShowRegister}
+                >
+                  <InstructorCoursesPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/course/:id"
+            element={
+              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
+                <Layout
+                  setShowLogin={setShowLogin}
+                  setShowRegister={setShowRegister}
+                >
+                  <InstructorCourseDetailsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/course/create"
+            element={
+              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
+                <Layout
+                  setShowLogin={setShowLogin}
+                  setShowRegister={setShowRegister}
+                >
+                  <InstructorCoursesPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/course/:id/edit"
+            element={
+              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
+                <Layout
+                  setShowLogin={setShowLogin}
+                  setShowRegister={setShowRegister}
+                >
+                  <InstructorCourseDetailsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/lesson/:id"
+            element={
+              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
+                <Layout
+                  setShowLogin={setShowLogin}
+                  setShowRegister={setShowRegister}
+                >
+                  <InstructorLessonPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/lesson/:id/edit"
+            element={
+              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
+                <Layout
+                  setShowLogin={setShowLogin}
+                  setShowRegister={setShowRegister}
+                >
+                  <InstructorLessonPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/notifications"
+            element={
+              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
+                <Layout
+                  setShowLogin={setShowLogin}
+                  setShowRegister={setShowRegister}
+                >
+                  <InstructorNotificationsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/schedule"
+            element={
+              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
+                <Layout
+                  setShowLogin={setShowLogin}
+                  setShowRegister={setShowRegister}
+                >
+                  <InstructorTeachingSchedulePage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ===== Student Routes (NGOÀI Layout) ===== */}
+          <Route
+            path="/student/courses"
+            element={
+              <ProtectedRoute allowedRoles={["student", "admin"]}>
+                <Layout
+                  setShowLogin={setShowLogin}
+                  setShowRegister={setShowRegister}
+                >
+                  <StudentCoursesPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/student/courses/:id"
+            element={
+              <ProtectedRoute allowedRoles={["student", "admin"]}>
+                <Layout
+                  setShowLogin={setShowLogin}
+                  setShowRegister={setShowRegister}
+                >
+                  <StudentCourseDetailsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ===== Admin Routes (NGOÀI Layout) ===== */}
+          <Route
+            path="/admin-dashboard"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <Layout
+                  setShowLogin={setShowLogin}
+                  setShowRegister={setShowRegister}
+                >
+                  <AdminDashboardPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
         </Routes>
 
         {/* ===== Modal Login/Register ===== */}
