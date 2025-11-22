@@ -20,10 +20,12 @@ import {
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
+import { useScrollToTop } from "../../hooks/useScrollToTop";
 import courseApi from "../../api/courseApi";
 import lessonApi from "../../api/lessonApi";
 
 export default function LessonManagementPage() {
+  useScrollToTop();
   const [lessons, setLessons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openDialog, setOpenDialog] = useState(false);

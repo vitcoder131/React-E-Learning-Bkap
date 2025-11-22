@@ -20,9 +20,11 @@ import {
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
+import { useScrollToTop } from "../../hooks/useScrollToTop";
 import userApi from "../../api/userApi";
 
 export default function UserManagementPage() {
+  useScrollToTop();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openDialog, setOpenDialog] = useState(false);

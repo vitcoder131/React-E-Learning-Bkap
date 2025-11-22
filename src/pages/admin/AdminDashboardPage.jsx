@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Typography, Box, Tabs, Tab, CircularProgress } from "@mui/material";
+import { useScrollToTop } from "../../hooks/useScrollToTop";
 import LessonManagementPage from "./LessonManagementPage";
 import UserManagementPage from "./UserManagementPage";
 import ActivityManagementPage from "./ActivityManagementPage";
@@ -7,6 +8,7 @@ import NotificationManagementPage from "./NotificationManagementPage";
 
 export default function AdminDashboardPage() {
   const [tabValue, setTabValue] = useState(0);
+  useScrollToTop();
 
   const handleTabChange = (event, newValue) => {
     setTabValue(newValue);

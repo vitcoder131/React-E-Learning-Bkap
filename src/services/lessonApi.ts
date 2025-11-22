@@ -2,25 +2,35 @@ import axiosClient from '../api/axiosClient';
 import { Lesson, LessonFile } from '../types';
 
 const lessonApi = {
-  // Lessons
-  getAllLessons: () => axiosClient.get('/lessons'),
-  getLessonById: (id: number) => axiosClient.get(`/lessons/${id}`),
-  createLesson: (data: Omit<Lesson, 'id'>) => axiosClient.post('/lessons', data),
-  updateLesson: (id: number, data: Partial<Lesson>) => axiosClient.put(`/lessons/${id}`, data),
-  deleteLesson: (id: number) => axiosClient.delete(`/lessons/${id}`),
+  // Get all lessons from backend
+  getAllLessons: () => axiosClient.get('/api/v1/lesson'),
+  
+  // Get lesson by ID
+  getLessonById: (id: number) => axiosClient.get(`/api/v1/lesson/${id}`),
+  
+  // Create a new lesson
+  createLesson: (data: Omit<Lesson, 'id'>) => axiosClient.post('/api/v1/lesson', data),
+  
+  // Update lesson
+  updateLesson: (id: number, data: Partial<Lesson>) => axiosClient.put(`/api/v1/lesson/${id}`, data),
+  
+  // Delete lesson
+  deleteLesson: (id: number) => axiosClient.delete(`/api/v1/lesson/${id}`),
 
-  // Lesson files
-  getLessonFiles: (lessonId: number) => axiosClient.get(`/lessons/${lessonId}/files`),
+  // Lesson files (if your backend supports this)
+  getLessonFiles: (lessonId: number) => axiosClient.get(`/api/v1/lesson/${lessonId}/files`),
+  
   uploadFile: (lessonId: number, formData: FormData) => 
-    axiosClient.post(`/lessons/${lessonId}/files`, formData, {
+    axiosClient.post(`/api/v1/lesson/${lessonId}/files`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     }),
+  
   deleteFile: (lessonId: number, fileId: number) => 
-    axiosClient.delete(`/lessons/${lessonId}/files/${fileId}`),
+    axiosClient.delete(`/api/v1/lesson/${lessonId}/files/${fileId}`),
   
   // Download file
   downloadFile: (lessonId: number, fileId: number) => 
-    axiosClient.get(`/lessons/${lessonId}/files/${fileId}/download`, {
+    axiosClient.get(`/api/v1/lesson/${lessonId}/files/${fileId}/download`, {
       responseType: 'blob'
     }),
 };

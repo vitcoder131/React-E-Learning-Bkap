@@ -15,9 +15,11 @@ import PhoneIcon from "@mui/icons-material/Phone";
 import EmailIcon from "@mui/icons-material/Email";
 import LocalPhoneIcon from "@mui/icons-material/LocalPhone";
 import SendIcon from "@mui/icons-material/Send";
+import { useScrollToTop } from "../hooks/useScrollToTop";
 
 // 🌍 Contact Page (Bách Khoa Aptech)
 export default function ContactPage() {
+  useScrollToTop();
   const handleSubmit = (e) => {
     e.preventDefault();
     alert("✅ Gửi liên hệ thành công!");

@@ -1,19 +1,16 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { useScrollToTop } from "../hooks/useScrollToTop";
 import videoBackground from "../assets/videos/mixkit-sparkling-particles-on-blue-background-18154-hd-ready.mp4";
+import toanHocImage from "../assets/images/Toan hoc.jpg";
+import congNgheImage from "../assets/images/Cong nghe thong tin.png";
+import vanHocImage from "../assets/images/VanHoc.jpg";
 
 const HomePage = ({ setShowLogin, setShowRegister }) => {
   const navigate = useNavigate();
+  useScrollToTop();
 
   const slides = [
-    {
-      title: "Thư viện Bài giảng",
-      description:
-        "Go ahead and say just a little more about what you do. Khám phá các khóa học lập trình từ cơ bản đến nâng cao.",
-      image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&h=400&fit=crop",
-      gradient:
-        "linear-gradient(135deg, #ffd4e5 0%, #e1bee7 30%, #c5cae9 60%, #b3e5fc 100%)",
-    },
     {
       title: "Học lập trình miễn phí",
       description:
@@ -36,16 +33,18 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
     {
       title: "Toán học",
       description:
-        "Call out a feature, benefit, or value of your site or product that can stand on its own.",
-      icon: "✨",
+        "Khám phá những kiến thức nền tảng và nâng cao qua các bài giảng chuyên sâu.",
+      icon: toanHocImage,
+      isImage: true,
       gradient: "linear-gradient(135deg, #d4f4dd 0%, #e8f5e9 100%)",
       id: "math",
     },
     {
       title: "Công nghệ thông tin",
       description:
-        "Cards are a great way to organize content in a collection—products, case studies, services, and more.",
-      icon: "💡",
+        "Khám phá những kiến thức nền tảng và nâng cao qua các bài giảng chuyên sâu.",
+      icon: congNgheImage,
+      isImage: true,
       gradient:
         "linear-gradient(135deg, #f5d5c0 30%, #e8cfc4 50%, #d5b8ad 70%)",
       id: "it",
@@ -53,8 +52,9 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
     {
       title: "Văn học",
       description:
-        "Add more cards to this little stack to build out a grid of whatever size and shape you need.",
-      icon: "📚",
+        "Khám phá những kiến thức nền tảng và nâng cao qua các bài giảng chuyên sâu.",
+      icon: vanHocImage,
+      isImage: true,
       gradient: "linear-gradient(135deg, #80deea 0%, #ffccbc 100%)",
       id: "literature",
     },
@@ -75,12 +75,12 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
           style={{
             borderRadius: "28px",
             overflow: "hidden",
-            boxShadow: "0 6px 20px rgba(0,0,0,0.08)",
-            background: "linear-gradient(135deg, #ffd4e5 0%, #e1bee7 30%, #c5cae9 60%, #b3e5fc 100%)",
+            boxShadow: "0 10px 40px rgba(0,0,0,0.15)",
+            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
             display: "grid",
             gridTemplateColumns: "1fr",
             alignItems: "center",
-            minHeight: "420px",
+            minHeight: "480px",
             position: "relative",
           }}
         >
@@ -97,13 +97,13 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
               height: "100%",
               objectFit: "cover",
               zIndex: 0,
-              opacity: 0.4,
+              opacity: 0.6,
             }}
           >
             <source src={videoBackground} type="video/mp4" />
           </video>
 
-          {/* OVERLAY */}
+          {/* OVERLAY - Lighter & More Transparent */}
           <div
             style={{
               position: "absolute",
@@ -111,36 +111,41 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
               left: 0,
               width: "100%",
               height: "100%",
-              background: "linear-gradient(135deg, #ffd4e5 0%, #e1bee7 30%, #c5cae9 60%, #b3e5fc 100%)",
+              background: "linear-gradient(135deg, rgba(102,126,234,0.15) 0%, rgba(118,75,162,0.15) 100%)",
+              backdropFilter: "blur(0px)",
               zIndex: 1,
-              opacity: 0.7,
+              opacity: 1,
             }}
           />
 
           {/* LEFT CONTENT */}
-          <div style={{ padding: "80px 60px", position: "relative", zIndex: 2 }}>
+          <div style={{ padding: "100px 80px", position: "relative", zIndex: 2 }}>
             <h1
               style={{
-                fontSize: "48px",
-                fontWeight: 800,
-                marginBottom: "20px",
-                color: "#111",
-                lineHeight: 1.2,
+                fontSize: "56px",
+                fontWeight: 900,
+                marginBottom: "24px",
+                color: "#fff",
+                lineHeight: 1.15,
+                textShadow: "0 2px 10px rgba(0,0,0,0.15)",
               }}
             >
               Tìm kiếm <br />
-              <span style={{ color: "#007bff" }}>slide đẹp</span> cho bạn
+              <span style={{ color: "#4fc3f7", textShadow: "0 2px 10px rgba(0,0,0,0.2)" }}>Slide Đẹp</span> cho bạn
             </h1>
 
             <p
               style={{
-                fontSize: "18px",
-                color: "#333",
-                opacity: 0.8,
-                marginBottom: "40px",
+                fontSize: "20px",
+                color: "#fff",
+                opacity: 0.95,
+                marginBottom: "48px",
+                maxWidth: "500px",
+                lineHeight: 1.6,
+                textShadow: "0 1px 3px rgba(0,0,0,0.1)",
               }}
             >
-              Khám phá hàng trăm slide sáng tạo được chia sẻ bởi cộng đồng.
+              Khám phá hàng trăm slide sáng tạo được chia sẻ bởi cộng đồng. Nâng cao chất lượng bài giảng của bạn.
             </p>
 
             {/* BUTTON GROUPS */}
@@ -153,56 +158,36 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
             >
               <button
                 onClick={() => {
-                  navigate("/library");
+                  navigate("/instructor/courses");
                   window.scrollTo(0, 0);
                 }}
                 style={{
-                  background: "#000",
-                  color: "#fff",
-                  fontWeight: 700,
+                  background: "#ffd700",
+                  color: "#333",
+                  fontWeight: 800,
                   border: "none",
-                  borderRadius: "10px",
-                  padding: "12px 32px",
+                  borderRadius: "12px",
+                  padding: "16px 40px",
                   cursor: "pointer",
-                  fontSize: "16px",
+                  fontSize: "18px",
                   transition: "all 0.3s",
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = "#222")}
-                onMouseLeave={(e) => (e.currentTarget.style.background = "#000")}
-              >
-                Go
-              </button>
-              <button
-                onClick={() => {
-                  navigate("/library");
-                  window.scrollTo(0, 0);
-                }}
-                style={{
-                  background: "transparent",
-                  color: "#000",
-                  fontWeight: 700,
-                  border: "2px solid #000",
-                  borderRadius: "10px",
-                  padding: "10px 32px",
-                  cursor: "pointer",
-                  fontSize: "16px",
-                  transition: "all 0.3s",
+                  boxShadow: "0 4px 15px rgba(255,215,0,0.3)",
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "#000";
-                  e.currentTarget.style.color = "#fff";
+                  e.currentTarget.style.background = "#ffed4e";
+                  e.currentTarget.style.transform = "translateY(-2px)";
+                  e.currentTarget.style.boxShadow = "0 6px 20px rgba(255,215,0,0.4)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.color = "#000";
+                  e.currentTarget.style.background = "#ffd700";
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.boxShadow = "0 4px 15px rgba(255,215,0,0.3)";
                 }}
               >
-                More
+                Khám Phá Ngay
               </button>
             </div>
           </div>
-
-
         </section>
       </div>
 
@@ -216,7 +201,7 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
             marginBottom: "40px",
           }}
         >
-          <h2 style={{ fontSize: "36px", fontWeight: 700 }}>Thư viện Bài giảng</h2>
+          <h2 style={{ fontSize: "36px", fontWeight: 700 }}>Các Khóa Học Nổi Bật</h2>
           <span
             style={{
               background: "#007bff",
@@ -242,7 +227,7 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
             <div
               key={index}
               onClick={() => {
-                navigate(`/library`);
+                navigate("/instructor/courses");
                 window.scrollTo(0, 0);
               }}
               style={{
@@ -274,9 +259,22 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
                   justifyContent: "center",
                   fontSize: "60px",
                   flexShrink: 0,
+                  overflow: "hidden",
                 }}
               >
-                {course.icon}
+                {course.isImage ? (
+                  <img
+                    src={course.icon}
+                    alt={course.title}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                  />
+                ) : (
+                  course.icon
+                )}
               </div>
 
               <div style={{ padding: "30px", display: "flex", flexDirection: "column", flex: 1 }}>
@@ -306,7 +304,7 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
                     pointerEvents: "none",
                   }}
                 >
-                  Call to action →
+                  Xem chi tiết →
                 </div>
               </div>
             </div>

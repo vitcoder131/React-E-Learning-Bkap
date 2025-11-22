@@ -1,11 +1,12 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
+import aptechLogo from "../assets/images/Aptech_Limited_Logo.svg.png";
 
 /**
  * Layout tổng thể: Navbar + Nội dung + Footer
  */
-const Layout = ({ setShowLogin, setShowRegister }) => {
+const Layout = ({ setShowLogin, setShowRegister, children }) => {
   return (
     <div
       style={{
@@ -28,7 +29,7 @@ const Layout = ({ setShowLogin, setShowRegister }) => {
           overflowX: "hidden",
         }}
       >
-        <Outlet /> {/* ✅ Route con hiển thị tại đây */}
+        {children || <Outlet />} {/* ✅ Render children hoặc Outlet */}
       </main>
 
       {/* ===== FOOTER ===== */}
@@ -45,16 +46,15 @@ const Layout = ({ setShowLogin, setShowRegister }) => {
       >
         {/* === CỘT 1: LOGO & MẠNG XÃ HỘI === */}
         <div>
-          <h3
+          <img
+            src={aptechLogo}
+            alt="Aptech Library"
             style={{
-              fontWeight: 800,
-              fontSize: "20px",
-              marginBottom: "8px",
-              color: "#000",
+              height: "50px",
+              marginBottom: "12px",
+              objectFit: "contain",
             }}
-          >
-            Aptech Library
-          </h3>
+          />
           <p
             style={{
               color: "#666",

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Typography, Grid, Card, CardContent, Button, Box, CircularProgress, Chip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { useScrollToTop } from "../../hooks/useScrollToTop";
 import courseApi from "../../api/courseApi";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 
@@ -8,6 +9,7 @@ export default function StudentCoursesPage() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  useScrollToTop();
 
   useEffect(() => {
     fetchCourses();

@@ -11,9 +11,11 @@ import {
   Paper,
   CircularProgress,
 } from "@mui/material";
+import { useScrollToTop } from "../../hooks/useScrollToTop";
 import activityApi from "../../api/activityApi";
 
 export default function ActivityManagementPage() {
+  useScrollToTop();
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
 
