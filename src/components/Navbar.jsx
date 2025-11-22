@@ -35,7 +35,7 @@ import {
   CalendarToday // Thêm icon lịch
 } from "@mui/icons-material";
 import { useNavigate, useLocation } from "react-router-dom";
-import logo from "../assets/images/Aptech_Limited_Logo.svg.png";
+import logo from "../assets/images/images.png";
 
 const Navbar = ({ setShowLogin, setShowRegister }) => {
   const navigate = useNavigate();
@@ -240,8 +240,8 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
                 src={logo}
                 alt="Aptech Logo"
                 style={{
-                  width: "200px",
-                  height: "60px",
+                  width: "300px",
+                  height: "100px",
                   objectFit: "contain",
                   transition: "transform 0.3s ease",
                 }}
