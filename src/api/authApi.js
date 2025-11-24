@@ -16,7 +16,7 @@ const authApi = {
         password: credentials.password
       });
       
-      console.log('✅ Login response:', response);
+      console.log('✅ Login response:', response);  
       return response;
     } catch (error) {
       console.error('❌ Login API error:', error);
