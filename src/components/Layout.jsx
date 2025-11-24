@@ -1,7 +1,7 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
-import aptechLogo from "../assets/images/Aptech_Limited_Logo.svg.png";
+import aptechLogo from "../assets/images/images.png";
 
 /**
  * Layout tổng thể: Navbar + Nội dung + Footer
@@ -50,7 +50,7 @@ const Layout = ({ setShowLogin, setShowRegister, children }) => {
             src={aptechLogo}
             alt="Aptech Library"
             style={{
-              height: "50px",
+              height: "100px",
               marginBottom: "12px",
               objectFit: "contain",
             }}
