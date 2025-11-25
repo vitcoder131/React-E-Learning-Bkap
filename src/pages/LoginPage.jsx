@@ -66,11 +66,31 @@ export default function LoginPage({ onClose, switchToRegister }) {
         );
         const decodedToken = JSON.parse(jsonPayload);
         console.log('📋 Decoded JWT payload:', decodedToken);
+        console.log('🔍 decodedToken.role:', decodedToken.role);
+        console.log('🔍 response.data.role:', response.data?.role);
+        console.log('🔍 response.data.authorities:', response.data?.authorities);
+        
+        // Extract role from token or response
+        let role = decodedToken.role || response.data?.role || response.data?.authorities?.[0];
+        console.log('📌 Role before normalization:', role);
+        
+        // Normalize role
+        if (role) {
+          role = String(role).toUpperCase();
+          if (role.includes('ADMIN')) role = 'ADMIN';
+          else if (role.includes('INSTRUCTOR') || role.includes('TEACHER') || role === 'USER') role = 'INSTRUCTOR';
+          else if (role.includes('STUDENT')) role = 'STUDENT';
+        } else {
+          console.warn('⚠️ No role found, defaulting to STUDENT');
+          role = 'STUDENT';
+        }
+        
+        console.log('🎯 Final role:', role);
         
         // Save user info
         const userData = {
           username: formData.username,
-          ...decodedToken
+          role: role
         };
         localStorage.setItem('user', JSON.stringify(userData));
         console.log('💾 User data saved:', userData);
@@ -81,7 +101,7 @@ export default function LoginPage({ onClose, switchToRegister }) {
 
       // Dispatch event for navbar update
       window.dispatchEvent(new CustomEvent('userLoginSuccess', { 
-        detail: { username: formData.username } 
+        detail: userData  // ← Gửi userData đầy đủ (có role)
       }));
       
       console.log('✅ Login successful - redirecting to home');

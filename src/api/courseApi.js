@@ -58,16 +58,27 @@ const courseApi = {
       throw error;
     }),
 
-  // Giảng viên đang đăng nhập lấy khóa học của mình
-  getByInstructor: () => axiosClient.get('/api/v1/courses/instructor/me')
-    .then((response) => {
+  // Giảng viên lấy khóa học của mình
+  // NOTE: Backend chưa có endpoint riêng, nên tạm dùng getAll()
+  getByInstructor: async () => {
+    try {
+      // Cố gắng gọi endpoint instructor trước
+      const response = await axiosClient.get('/api/v1/courses/instructor');
       console.log('courseApi.getByInstructor response:', response.data);
-      return response.data;
-    })
-    .catch((error) => {
-      console.error('Error fetching instructor courses:', error);
-      throw error;
-    }),
+      return response.data?.data || response.data || [];
+    } catch (error) {
+      console.warn('⚠️ Instructor endpoint không tồn tại, fallback getAll():', error.message);
+      // Fallback: lấy tất cả courses
+      try {
+        const response = await axiosClient.get('/api/v1/courses');
+        console.log('courseApi.getAll (fallback) response:', response.data);
+        return response.data?.data || response.data || [];
+      } catch (fallbackError) {
+        console.error('❌ Error fetching courses:', fallbackError);
+        return [];
+      }
+    }
+  },
 };
 
 export default courseApi;

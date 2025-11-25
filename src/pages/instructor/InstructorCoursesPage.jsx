@@ -58,8 +58,8 @@ export default function InstructorCoursesPage({ onNavigate }) {
     const fetchCourses = async () => {
       try {
         setLoading(true);
-        // Gọi API lấy tất cả khóa học
-        const response = await courseApi.getAll();
+        // Gọi API lấy khóa học của giảng viên hiện tại
+        const response = await courseApi.getByInstructor();
         
         console.log('InstructorCoursesPage - Full API Response:', response);
         

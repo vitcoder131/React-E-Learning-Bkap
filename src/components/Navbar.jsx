@@ -93,15 +93,17 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
   const getRoleSpecificMenu = () => {
     if (!user) return [];
     
-    if (user.role === 'instructor') {
+    const role = user.role?.toUpperCase();
+    
+    if (role === 'INSTRUCTOR') {
       return [
         { label: "Slide", path: "/instructor/courses", icon: <VideoLibrary /> },
-        { label: "Lịch dạy", path: "/instructor/schedule", icon: <CalendarToday /> }, // Thêm lịch dạy
+        { label: "Lịch dạy", path: "/instructor/schedule", icon: <CalendarToday /> },
         { label: "Thông báo", path: "/instructor/notifications", icon: <Notifications /> }
       ];
     }
     
-    if (user.role === 'admin') {
+    if (role === 'ADMIN') {
       return [
         { label: "Quản lý", path: "/admin/dashboard", icon: <Dashboard /> }
       ];
@@ -372,12 +374,12 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
                   {/* Hiển thị role */}
                   <Chip 
                     label={
-                      user.role === 'admin' ? 'Quản trị viên' : 
-                      user.role === 'instructor' ? 'Giảng viên' : 
+                      user.role?.toUpperCase() === 'ADMIN' ? 'Quản trị viên' : 
+                      user.role?.toUpperCase() === 'INSTRUCTOR' ? 'Giảng viên' : 
                       'Sinh viên'
                     }
                     size="small"
-                    color={user.role === 'admin' ? "secondary" : user.role === 'instructor' ? "primary" : "default"}
+                    color={user.role?.toUpperCase() === 'ADMIN' ? "secondary" : user.role?.toUpperCase() === 'INSTRUCTOR' ? "primary" : "default"}
                     variant="outlined"
                   />
                   
@@ -386,12 +388,12 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
                       sx={{ 
                         width: 40, 
                         height: 40,
-                        bgcolor: user.role === 'admin' ? '#f44336' : 
-                                 user.role === 'instructor' ? '#1976d2' : 
+                        bgcolor: user.role?.toUpperCase() === 'ADMIN' ? '#f44336' : 
+                                 user.role?.toUpperCase() === 'INSTRUCTOR' ? '#1976d2' : 
                                  '#4caf50'
                       }}
                     >
-                      {user.name?.charAt(0).toUpperCase()}
+                      {user.username?.charAt(0).toUpperCase()}
                     </Avatar>
                   </IconButton>
 
