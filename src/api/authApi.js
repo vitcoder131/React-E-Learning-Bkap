@@ -4,6 +4,8 @@ const API_BASE = '/api/auth';
 
 const authApi = {
   // Login - sends username and password
+  // Backend endpoint: POST /api/auth/login
+  // Response: { token: "...", role: "ADMIN|INSTRUCTOR|STUDENT" }
   login: async (credentials) => {
     try {
       console.log('🔐 Login attempt with:', { 
@@ -17,6 +19,11 @@ const authApi = {
       });
       
       console.log('✅ Login response:', response);  
+      console.log('📋 Response structure:', {
+        token: response.data?.token ? '✓ present' : '✗ missing',
+        role: response.data?.role ? '✓ present' : '✗ missing',
+      });
+      
       return response;
     } catch (error) {
       console.error('❌ Login API error:', error);

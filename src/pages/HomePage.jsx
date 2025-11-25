@@ -1,14 +1,29 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useScrollToTop } from "../hooks/useScrollToTop";
+import axios from "axios";
+
 import videoBackground from "../assets/videos/mixkit-sparkling-particles-on-blue-background-18154-hd-ready.mp4";
-import toanHocImage from "../assets/images/Toan hoc.jpg";
-import congNgheImage from "../assets/images/Cong nghe thong tin.png";
-import vanHocImage from "../assets/images/VanHoc.jpg";
 
 const HomePage = ({ setShowLogin, setShowRegister }) => {
   const navigate = useNavigate();
   useScrollToTop();
+
+  // ===== CATEGORY FROM API =====
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await axios.get("http://localhost:8080/api/v1/category");
+        setCategories(res.data.data); // lấy danh sách category thật
+      } catch (error) {
+        console.error("Lỗi tải danh mục:", error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   const slides = [
     {
@@ -26,37 +41,6 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
       image: "https://cdn-icons-png.flaticon.com/512/747/747376.png",
       gradient:
         "linear-gradient(135deg, #b2dfdb 0%, #b2ebf2 50%, #e0f2f1 100%)",
-    },
-  ];
-
-  const courses = [
-    {
-      title: "Toán học",
-      description:
-        "Khám phá những kiến thức nền tảng và nâng cao qua các bài giảng chuyên sâu.",
-      icon: toanHocImage,
-      isImage: true,
-      gradient: "linear-gradient(135deg, #d4f4dd 0%, #e8f5e9 100%)",
-      id: "math",
-    },
-    {
-      title: "Công nghệ thông tin",
-      description:
-        "Khám phá những kiến thức nền tảng và nâng cao qua các bài giảng chuyên sâu.",
-      icon: congNgheImage,
-      isImage: true,
-      gradient:
-        "linear-gradient(135deg, #f5d5c0 30%, #e8cfc4 50%, #d5b8ad 70%)",
-      id: "it",
-    },
-    {
-      title: "Văn học",
-      description:
-        "Khám phá những kiến thức nền tảng và nâng cao qua các bài giảng chuyên sâu.",
-      icon: vanHocImage,
-      isImage: true,
-      gradient: "linear-gradient(135deg, #80deea 0%, #ffccbc 100%)",
-      id: "literature",
     },
   ];
 
@@ -103,7 +87,7 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
             <source src={videoBackground} type="video/mp4" />
           </video>
 
-          {/* OVERLAY - Lighter & More Transparent */}
+          {/* OVERLAY */}
           <div
             style={{
               position: "absolute",
@@ -111,14 +95,15 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
               left: 0,
               width: "100%",
               height: "100%",
-              background: "linear-gradient(135deg, rgba(102,126,234,0.15) 0%, rgba(118,75,162,0.15) 100%)",
+              background:
+                "linear-gradient(135deg, rgba(102,126,234,0.15) 0%, rgba(118,75,162,0.15) 100%)",
               backdropFilter: "blur(0px)",
               zIndex: 1,
               opacity: 1,
             }}
           />
 
-          {/* LEFT CONTENT */}
+          {/* HERO CONTENT */}
           <div style={{ padding: "100px 80px", position: "relative", zIndex: 2 }}>
             <h1
               style={{
@@ -127,11 +112,10 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
                 marginBottom: "24px",
                 color: "#fff",
                 lineHeight: 1.15,
-                textShadow: "0 2px 10px rgba(0,0,0,0.15)",
               }}
             >
               Tìm kiếm <br />
-              <span style={{ color: "#4fc3f7", textShadow: "0 2px 10px rgba(0,0,0,0.2)" }}>Slide Đẹp</span> cho bạn
+              <span style={{ color: "#4fc3f7" }}>Slide Đẹp</span> cho bạn
             </h1>
 
             <p
@@ -142,25 +126,14 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
                 marginBottom: "48px",
                 maxWidth: "500px",
                 lineHeight: 1.6,
-                textShadow: "0 1px 3px rgba(0,0,0,0.1)",
               }}
             >
-              Khám phá hàng trăm slide sáng tạo được chia sẻ bởi cộng đồng. Nâng cao chất lượng bài giảng của bạn.
+              Khám phá hàng trăm slide sáng tạo được chia sẻ bởi cộng đồng.
             </p>
 
-            {/* BUTTON GROUPS */}
-            <div
-              style={{
-                display: "flex",
-                gap: "16px",
-                maxWidth: "450px",
-              }}
-            >
+            <div style={{ display: "flex", gap: "16px" }}>
               <button
-                onClick={() => {
-                  navigate("/instructor/courses");
-                  window.scrollTo(0, 0);
-                }}
+                onClick={() => navigate("/instructor/courses")}
                 style={{
                   background: "#ffd700",
                   color: "#333",
@@ -170,18 +143,6 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
                   padding: "16px 40px",
                   cursor: "pointer",
                   fontSize: "18px",
-                  transition: "all 0.3s",
-                  boxShadow: "0 4px 15px rgba(255,215,0,0.3)",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "#ffed4e";
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                  e.currentTarget.style.boxShadow = "0 6px 20px rgba(255,215,0,0.4)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "#ffd700";
-                  e.currentTarget.style.transform = "translateY(0)";
-                  e.currentTarget.style.boxShadow = "0 4px 15px rgba(255,215,0,0.3)";
                 }}
               >
                 Khám Phá Ngay
@@ -191,7 +152,7 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
         </section>
       </div>
 
-      {/* COURSES SECTION */}
+      {/* ===== CÁC KHÓA HỌC NỔI BẬT (LẤY TỪ API) ===== */}
       <div style={{ maxWidth: "1400px", margin: "60px auto", padding: "0 50px" }}>
         <div
           style={{
@@ -201,7 +162,9 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
             marginBottom: "40px",
           }}
         >
-          <h2 style={{ fontSize: "36px", fontWeight: 700 }}>Các Khóa Học Nổi Bật</h2>
+          <h2 style={{ fontSize: "36px", fontWeight: 700 }}>
+            Các Khóa Học Nổi Bật
+          </h2>
           <span
             style={{
               background: "#007bff",
@@ -212,7 +175,7 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
               fontWeight: 600,
             }}
           >
-            MỚI
+            API
           </span>
         </div>
 
@@ -223,9 +186,9 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
             gap: "30px",
           }}
         >
-          {courses.map((course, index) => (
+          {categories.map((cate) => (
             <div
-              key={index}
+              key={cate.id}
               onClick={() => {
                 navigate("/instructor/courses");
                 window.scrollTo(0, 0);
@@ -235,75 +198,29 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
                 borderRadius: "16px",
                 overflow: "hidden",
                 boxShadow: "0 2px 15px rgba(0,0,0,0.06)",
-                transition: "all 0.3s",
                 cursor: "pointer",
-                display: "flex",
-                flexDirection: "column",
-                height: "100%",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-5px)";
-                e.currentTarget.style.boxShadow = "0 6px 25px rgba(0,0,0,0.1)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 2px 15px rgba(0,0,0,0.06)";
+                transition: "0.3s",
               }}
             >
-              <div
-                style={{
-                  height: "200px",
-                  background: course.gradient,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "60px",
-                  flexShrink: 0,
-                  overflow: "hidden",
-                }}
-              >
-                {course.isImage ? (
-                  <img
-                    src={course.icon}
-                    alt={course.title}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                    }}
-                  />
-                ) : (
-                  course.icon
-                )}
+              {/* IMAGE */}
+              <div style={{ height: "200px", overflow: "hidden" }}>
+                <img
+                  src={cate.imageUrl ?? "https://placehold.co/600x400"}
+                  alt={cate.name}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
               </div>
 
-              <div style={{ padding: "30px", display: "flex", flexDirection: "column", flex: 1 }}>
-                <h3 style={{ fontSize: "22px", fontWeight: 600, marginBottom: "12px" }}>
-                  {course.title}
+              {/* CONTENT */}
+              <div style={{ padding: "30px" }}>
+                <h3 style={{ fontSize: "22px", fontWeight: 600 }}>
+                  {cate.name}
                 </h3>
-
-                <p
-                  style={{
-                    color: "#666",
-                    lineHeight: 1.6,
-                    marginBottom: "20px",
-                    flex: 1,
-                  }}
-                >
-                  {course.description}
+                <p style={{ color: "#666", marginTop: "10px", lineHeight: 1.6 }}>
+                  {cate.description}
                 </p>
 
-                <div
-                  style={{
-                    color: "#333",
-                    fontWeight: 600,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    marginTop: "auto",
-                    pointerEvents: "none",
-                  }}
-                >
+                <div style={{ marginTop: "20px", fontWeight: 600 }}>
                   Xem chi tiết →
                 </div>
               </div>
@@ -332,14 +249,7 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
           "A large, heavily bolded quote for emphasis and breaking up content."
         </blockquote>
 
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "15px",
-          }}
-        >
+        <div style={{ display: "flex", justifyContent: "center", gap: "15px" }}>
           <div
             style={{
               width: "60px",
@@ -356,10 +266,10 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
           </div>
 
           <div style={{ textAlign: "left" }}>
-            <h4 style={{ fontSize: "18px", marginBottom: "4px", fontWeight: 600 }}>
+            <h4 style={{ fontSize: "18px", fontWeight: 600 }}>
               Andi Antonnae
             </h4>
-            <p style={{ color: "#666", fontSize: "14px", margin: "0" }}>
+            <p style={{ color: "#666", fontSize: "14px" }}>
               Transport at Suite Nectar
             </p>
           </div>

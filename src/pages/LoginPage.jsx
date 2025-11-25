@@ -26,7 +26,7 @@ export default function LoginPage({ onClose, switchToRegister }) {
     try {
       console.log('🔐 Starting login with username:', formData.username);
       
-      // Call real API - send username directly
+      // Call real API - send username and password
       const response = await authApi.login({
         username: formData.username,
         password: formData.password
@@ -35,8 +35,10 @@ export default function LoginPage({ onClose, switchToRegister }) {
       console.log('✅ Full login response:', response);
       console.log('Response data:', response.data);
 
-      // Extract token from response - LoginResponse contains { token: "..." }
+      // Extract token and role from LoginResponse
+      // Backend response structure: { token: "...", role: "ADMIN|INSTRUCTOR|STUDENT" }
       const token = response.data?.token;
+      const backendRole = response.data?.role;
       
       if (!token) {
         console.error('❌ No token in response:', response.data);
@@ -44,12 +46,16 @@ export default function LoginPage({ onClose, switchToRegister }) {
       }
 
       console.log('🎫 Token extracted successfully');
+      console.log('📌 Role from backend:', backendRole);
 
       // Save token to localStorage
       localStorage.setItem('token', token);
       localStorage.setItem('isAuthenticated', 'true');
 
-      // Parse JWT to get user info
+      // Parse JWT to extract full user info (including role from token)
+      let role = 'STUDENT'; // Default role
+      let tokenPayload = {};
+      
       try {
         const parts = token.split('.');
         if (parts.length !== 3) {
@@ -64,44 +70,49 @@ export default function LoginPage({ onClose, switchToRegister }) {
             .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
             .join('')
         );
-        const decodedToken = JSON.parse(jsonPayload);
-        console.log('📋 Decoded JWT payload:', decodedToken);
-        console.log('🔍 decodedToken.role:', decodedToken.role);
-        console.log('🔍 response.data.role:', response.data?.role);
-        console.log('🔍 response.data.authorities:', response.data?.authorities);
+        tokenPayload = JSON.parse(jsonPayload);
+        console.log('📋 Decoded JWT payload:', tokenPayload);
         
-        // Extract role from token or response
-        let role = decodedToken.role || response.data?.role || response.data?.authorities?.[0];
-        console.log('📌 Role before normalization:', role);
+        // Extract role from token (priority: token.role > backend response.role)
+        role = tokenPayload.role || backendRole || 'STUDENT';
+        console.log('🔍 Role from token payload:', tokenPayload.role);
+        console.log('🔍 Role from backend response:', backendRole);
         
-        // Normalize role
-        if (role) {
-          role = String(role).toUpperCase();
-          if (role.includes('ADMIN')) role = 'ADMIN';
-          else if (role.includes('INSTRUCTOR') || role.includes('TEACHER') || role === 'USER') role = 'INSTRUCTOR';
-          else if (role.includes('STUDENT')) role = 'STUDENT';
-        } else {
-          console.warn('⚠️ No role found, defaulting to STUDENT');
-          role = 'STUDENT';
-        }
-        
-        console.log('🎯 Final role:', role);
-        
-        // Save user info
-        const userData = {
-          username: formData.username,
-          role: role
-        };
-        localStorage.setItem('user', JSON.stringify(userData));
-        console.log('💾 User data saved:', userData);
       } catch (err) {
         console.warn('⚠️ Could not decode JWT:', err);
-        // Still continue even if JWT decode fails
+        // Use backend role as fallback
+        role = backendRole || 'STUDENT';
       }
+      
+      // Normalize role
+      if (role) {
+        role = String(role).toUpperCase().trim();
+        // Map backend roles to frontend roles
+        if (role.includes('ADMIN')) {
+          role = 'ADMIN';
+        } else if (role.includes('INSTRUCTOR') || role.includes('TEACHER') || role === 'USER') {
+          role = 'INSTRUCTOR';
+        } else if (role.includes('STUDENT') || role === 'STUDENT_ROLE') {
+          role = 'STUDENT';
+        }
+      } else {
+        console.warn('⚠️ No role found, defaulting to STUDENT');
+        role = 'STUDENT';
+      }
+      
+      console.log('🎯 Final role:', role);
+      
+      // Save user info
+      const userData = {
+        username: formData.username,
+        role: role
+      };
+      localStorage.setItem('user', JSON.stringify(userData));
+      console.log('💾 User data saved:', userData);
 
-      // Dispatch event for navbar update
+      // Dispatch event for navbar update with full user data
       window.dispatchEvent(new CustomEvent('userLoginSuccess', { 
-        detail: userData  // ← Gửi userData đầy đủ (có role)
+        detail: userData
       }));
       
       console.log('✅ Login successful - redirecting to home');
@@ -125,7 +136,7 @@ export default function LoginPage({ onClose, switchToRegister }) {
       // Get error message from response
       let errorMessage = 'Đăng nhập thất bại!';
       
-      if (error.response?.status === 403) {
+      if (error.response?.status === 403 || error.response?.status === 401) {
         errorMessage = 'Tên đăng nhập hoặc mật khẩu không đúng!';
       } else if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
