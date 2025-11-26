@@ -190,7 +190,7 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
             <div
               key={cate.id}
               onClick={() => {
-                navigate("/instructor/courses");
+                navigate(`/instructor/courses?categoryId=${cate.id}`);
                 window.scrollTo(0, 0);
               }}
               style={{
@@ -207,7 +207,11 @@ const HomePage = ({ setShowLogin, setShowRegister }) => {
                 <img
                   src={cate.imageUrl ?? "https://placehold.co/600x400"}
                   alt={cate.name}
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                  }}
                 />
               </div>
 

@@ -3,9 +3,7 @@ import axiosClient from './axiosClient';
 const API_BASE = '/api/auth';
 
 const authApi = {
-  // Login - sends username and password
-  // Backend endpoint: POST /api/auth/login
-  // Response: { token: "...", role: "ADMIN|INSTRUCTOR|STUDENT" }
+  // Login
   login: async (credentials) => {
     try {
       console.log('🔐 Login attempt with:', { 
@@ -35,17 +33,17 @@ const authApi = {
   register: async (data) => {
     try {
       console.log('📝 Register attempt with:', { 
-        username: data.email.split('@')[0],
+        username: data.username,        // ✔ sửa đúng: dùng username FE gửi lên
         email: data.email,
         password: '***',
         phone: data.phone
       });
       
       const response = await axiosClient.post(`${API_BASE}/register`, {
-        username: data.email.split('@')[0], // Use part of email as username
+        username: data.username,       // ✔ không tự split, FE quyết định username
         email: data.email,
         password: data.password,
-        phone: data.phone || '' // Optional phone field
+        phone: data.phone || ''       
       });
       
       console.log('✅ Register response:', response);
