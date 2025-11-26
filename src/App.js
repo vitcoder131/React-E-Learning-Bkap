@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -20,8 +20,6 @@ import ChangePasswordPage from "./pages/ChangePasswordPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 
-
-
 // ===== Instructor pages =====
 import InstructorCoursesPage from "./pages/instructor/InstructorCoursesPage";
 import InstructorCourseDetailsPage from "./pages/instructor/InstructorCourseDetailsPage";
@@ -40,12 +38,6 @@ function App() {
   const [showLogin, setShowLogin] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
 
-  // 🔥 Clear localStorage mỗi lần load app
-  useEffect(() => {
-    localStorage.clear();
-    console.log('🔄 Reset authentication state on app start');
-  }, []);
-
   const switchToLogin = () => {
     setShowRegister(false);
     setShowLogin(true);
@@ -61,7 +53,7 @@ function App() {
       <CssBaseline />
       <Router>
         <Routes>
-          {/* ===== Layout chính có Navbar và Outlet ===== */}
+          {/* ========================= MAIN LAYOUT ========================= */}
           <Route
             path="/"
             element={
@@ -71,7 +63,6 @@ function App() {
               />
             }
           >
-            {/* ===== Trang chính ===== */}
             <Route
               index
               element={
@@ -85,161 +76,103 @@ function App() {
             <Route path="courses" element={<CoursesPage />} />
             <Route path="courses/:id" element={<LessonPage />} />
 
-            {/* ===== Giới thiệu & Liên hệ ===== */}
+            {/* Giới thiệu + Liên hệ */}
             <Route path="about" element={<AboutPage />} />
             <Route path="contact" element={<ContactPage />} />
 
-            {/* ===== Trang người dùng ===== */}
+            {/* Hồ sơ cá nhân */}
             <Route path="profile" element={<ProfilePage />} />
             <Route path="change-password" element={<ChangePasswordPage />} />
 
-            {/* ===== Trang lỗi ===== */}
+            {/* Not Found */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 
-          {/* ===== Instructor Routes (NGOÀI Layout) ===== */}
+          {/* ========================= INSTRUCTOR ========================= */}
           <Route
             path="/instructor/courses"
             element={
-              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                <Layout
-                  setShowLogin={setShowLogin}
-                  setShowRegister={setShowRegister}
-                >
+              <ProtectedRoute allowedRoles={["INSTRUCTOR", "ADMIN"]}>
+                <Layout setShowLogin={setShowLogin} setShowRegister={setShowRegister}>
                   <InstructorCoursesPage />
                 </Layout>
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/instructor/course/:id"
             element={
-              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                <Layout
-                  setShowLogin={setShowLogin}
-                  setShowRegister={setShowRegister}
-                >
+              <ProtectedRoute allowedRoles={["INSTRUCTOR", "ADMIN"]}>
+                <Layout setShowLogin={setShowLogin} setShowRegister={setShowRegister}>
                   <InstructorCourseDetailsPage />
                 </Layout>
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/instructor/course/create"
-            element={
-              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                <Layout
-                  setShowLogin={setShowLogin}
-                  setShowRegister={setShowRegister}
-                >
-                  <InstructorCoursesPage />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/instructor/course/:id/edit"
-            element={
-              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                <Layout
-                  setShowLogin={setShowLogin}
-                  setShowRegister={setShowRegister}
-                >
-                  <InstructorCourseDetailsPage />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
+
           <Route
             path="/instructor/lesson/:id"
             element={
-              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                <Layout
-                  setShowLogin={setShowLogin}
-                  setShowRegister={setShowRegister}
-                >
+              <ProtectedRoute allowedRoles={["INSTRUCTOR", "ADMIN"]}>
+                <Layout setShowLogin={setShowLogin} setShowRegister={setShowRegister}>
                   <InstructorLessonPage />
                 </Layout>
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/instructor/lesson/:id/edit"
-            element={
-              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                <Layout
-                  setShowLogin={setShowLogin}
-                  setShowRegister={setShowRegister}
-                >
-                  <InstructorLessonPage />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
+
           <Route
             path="/instructor/notifications"
             element={
-              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                <Layout
-                  setShowLogin={setShowLogin}
-                  setShowRegister={setShowRegister}
-                >
+              <ProtectedRoute allowedRoles={["INSTRUCTOR", "ADMIN"]}>
+                <Layout setShowLogin={setShowLogin} setShowRegister={setShowRegister}>
                   <InstructorNotificationsPage />
                 </Layout>
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/instructor/schedule"
             element={
-              <ProtectedRoute allowedRoles={["instructor", "admin"]}>
-                <Layout
-                  setShowLogin={setShowLogin}
-                  setShowRegister={setShowRegister}
-                >
+              <ProtectedRoute allowedRoles={["INSTRUCTOR", "ADMIN"]}>
+                <Layout setShowLogin={setShowLogin} setShowRegister={setShowRegister}>
                   <InstructorTeachingSchedulePage />
                 </Layout>
               </ProtectedRoute>
             }
           />
 
-          {/* ===== Student Routes (NGOÀI Layout) ===== */}
+          {/* ========================= STUDENT ========================= */}
           <Route
             path="/student/courses"
             element={
-              <ProtectedRoute allowedRoles={["student", "admin"]}>
-                <Layout
-                  setShowLogin={setShowLogin}
-                  setShowRegister={setShowRegister}
-                >
+              <ProtectedRoute allowedRoles={["STUDENT", "ADMIN"]}>
+                <Layout setShowLogin={setShowLogin} setShowRegister={setShowRegister}>
                   <StudentCoursesPage />
                 </Layout>
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/student/courses/:id"
             element={
-              <ProtectedRoute allowedRoles={["student", "admin"]}>
-                <Layout
-                  setShowLogin={setShowLogin}
-                  setShowRegister={setShowRegister}
-                >
+              <ProtectedRoute allowedRoles={["STUDENT", "ADMIN"]}>
+                <Layout setShowLogin={setShowLogin} setShowRegister={setShowRegister}>
                   <StudentCourseDetailsPage />
                 </Layout>
               </ProtectedRoute>
             }
           />
 
-          {/* ===== Admin Routes (NGOÀI Layout) ===== */}
+          {/* ========================= ADMIN ========================= */}
           <Route
-            path="/admin-dashboard"
+            path="/admin/dashboard"
             element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <Layout
-                  setShowLogin={setShowLogin}
-                  setShowRegister={setShowRegister}
-                >
+              <ProtectedRoute allowedRoles={["ADMIN"]}>
+                <Layout setShowLogin={setShowLogin} setShowRegister={setShowRegister}>
                   <AdminDashboardPage />
                 </Layout>
               </ProtectedRoute>
@@ -247,7 +180,8 @@ function App() {
           />
         </Routes>
 
-        {/* ===== Modal Login/Register ===== */}
+        {/* ========================= LOGIN / REGISTER POPUP ========================= */}
+
         {showLogin && (
           <div style={overlayStyle} onClick={() => setShowLogin(false)}>
             <div style={modalStyle} onClick={(e) => e.stopPropagation()}>
@@ -265,10 +199,7 @@ function App() {
         {showRegister && (
           <div style={overlayStyle} onClick={() => setShowRegister(false)}>
             <div style={modalStyle} onClick={(e) => e.stopPropagation()}>
-              <button
-                onClick={() => setShowRegister(false)}
-                style={closeButtonStyle}
-              >
+              <button onClick={() => setShowRegister(false)} style={closeButtonStyle}>
                 ×
               </button>
               <RegisterPage
@@ -283,14 +214,14 @@ function App() {
   );
 }
 
-/* ===== CSS nội tuyến cho modal login/register ===== */
+/* ===== POPUP LOGIN / REGISTER STYLE ===== */
 const overlayStyle = {
   position: "fixed",
   top: 0,
   left: 0,
   right: 0,
   bottom: 0,
-  backgroundColor: "transparent",
+  backgroundColor: "rgba(0,0,0,0.2)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -316,14 +247,6 @@ const closeButtonStyle = {
   fontSize: "24px",
   color: "#6B7280",
   cursor: "pointer",
-  padding: "4px",
-  width: "32px",
-  height: "32px",
-  borderRadius: "50%",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  transition: "all 0.2s",
 };
 
 export default App;

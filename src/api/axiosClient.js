@@ -5,15 +5,24 @@ const axiosClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  withCredentials: true, // Đặt lại thành true nếu bạn cần gửi cookie
+  withCredentials: true, // Gửi cookie + credentials với request
   timeout: 10000, // Thời gian chờ 10 giây
 });
 
 
-// Interceptor request - log request
+// Interceptor request - thêm token và log request
 axiosClient.interceptors.request.use(
   (config) => {
+    // Thêm Authorization header nếu có token
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+      console.log('🔐 Token added to request');
+    }
+    
     console.log(`📤 Request: ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`);
+    console.log(`📋 Headers:`, config.headers);
+    
     return config;
   },
   (error) => {
@@ -26,6 +35,7 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
   (response) => {
     console.log(`✅ Response OK:`, response.status, "data type:", typeof response.data);
+    console.log(`📋 Response Headers:`, response.headers);
     
     // Response data đã là object rồi, không cần parse
     if (typeof response.data === 'string') {
@@ -46,10 +56,17 @@ axiosClient.interceptors.response.use(
     console.error("🔴 API Error:", {
       message: error.message,
       status: error.response?.status,
+      statusText: error.response?.statusText,
       data: error.response?.data,
       url: error.config?.url,
-      fullError: error,
+      corsError: error.message.includes('CORS') ? 'YES' : 'NO',
     });
+    
+    // Xử lý CORS error
+    if (error.message === 'Network Error' && !error.response) {
+      console.error('❌ CORS Error hoặc Network Error - kiểm tra backend CORS config');
+    }
+    
     return Promise.reject(error);
   }
 );

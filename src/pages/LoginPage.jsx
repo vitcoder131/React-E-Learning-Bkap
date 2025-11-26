@@ -6,7 +6,6 @@ import authApi from '../api/authApi';
 export default function LoginPage({ onClose, switchToRegister }) {
   useScrollToTop();
   const navigate = useNavigate();
-
   const [formData, setFormData] = useState({
     username: '',
     password: ''
@@ -23,11 +22,11 @@ export default function LoginPage({ onClose, switchToRegister }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-
+    
     try {
       console.log('🔐 Starting login with username:', formData.username);
-
-      // GỌI API LOGIN
+      
+      // Call real API - send username and password
       const response = await authApi.login({
         username: formData.username,
         password: formData.password
@@ -36,105 +35,108 @@ export default function LoginPage({ onClose, switchToRegister }) {
       console.log('✅ Full login response:', response);
       console.log('Response data:', response.data);
 
+      // Extract token and role from LoginResponse
+      // Backend response structure: { token: "...", role: "ADMIN|INSTRUCTOR|STUDENT" }
       const token = response.data?.token;
+      const backendRole = response.data?.role;
+      
       if (!token) {
+        console.error('❌ No token in response:', response.data);
         throw new Error('Máy chủ không trả về token. Vui lòng thử lại.');
       }
 
-      // LƯU TOKEN
+      console.log('🎫 Token extracted successfully');
+      console.log('📌 Role from backend:', backendRole);
+
+      // Save token to localStorage
       localStorage.setItem('token', token);
       localStorage.setItem('isAuthenticated', 'true');
 
-      // ===== DECODE JWT ĐỂ LẤY ROLE =====
-      let userRole = null;
-      let usernameFromToken = null;
-
+      // Parse JWT to extract full user info (including role from token)
+      let role = 'STUDENT'; // Default role
+      let tokenPayload = {};
+      
       try {
         const parts = token.split('.');
-        if (parts.length === 3) {
-          const base64Url = parts[1];
-          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-          const jsonPayload = decodeURIComponent(
-            atob(base64)
-              .split('')
-              .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-              .join('')
-          );
-          const decodedToken = JSON.parse(jsonPayload);
-
-          console.log('📋 Decoded JWT payload:', decodedToken);
-
-          // Thường dùng sub cho username
-          usernameFromToken = decodedToken.sub || decodedToken.username || formData.username;
-
-          // Lấy role từ 1 trong các field thường gặp
-          const rawRole =
-            decodedToken.role ||
-            decodedToken.roles?.[0] ||
-            decodedToken.authorities?.[0] ||
-            decodedToken.authority ||
-            null;
-
-          if (rawRole) {
-            userRole = String(rawRole).toUpperCase(); // "ADMIN" / "INSTRUCTOR"
-          }
+        if (parts.length !== 3) {
+          throw new Error('Invalid token format');
         }
+
+        const base64Url = parts[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(
+          atob(base64)
+            .split('')
+            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join('')
+        );
+        tokenPayload = JSON.parse(jsonPayload);
+        console.log('📋 Decoded JWT payload:', tokenPayload);
+        
+        // Extract role from token (priority: token.role > backend response.role)
+        role = tokenPayload.role || backendRole || 'STUDENT';
+        console.log('🔍 Role from token payload:', tokenPayload.role);
+        console.log('🔍 Role from backend response:', backendRole);
+        
       } catch (err) {
-        console.warn('⚠️ Không decode được JWT, dùng username form:', err);
+        console.warn('⚠️ Could not decode JWT:', err);
+        // Use backend role as fallback
+        role = backendRole || 'STUDENT';
       }
-
-      // Nếu backend trả luôn username / role trong JSON thì ưu tiên dùng:
-      if (response.data.username) {
-        usernameFromToken = response.data.username;
+      
+      // Normalize role
+      if (role) {
+        role = String(role).toUpperCase().trim();
+        // Map backend roles to frontend roles
+        if (role.includes('ADMIN')) {
+          role = 'ADMIN';
+        } else if (role.includes('INSTRUCTOR') || role.includes('TEACHER') || role === 'USER') {
+          role = 'INSTRUCTOR';
+        } else if (role.includes('STUDENT') || role === 'STUDENT_ROLE') {
+          role = 'STUDENT';
+        }
+      } else {
+        console.warn('⚠️ No role found, defaulting to STUDENT');
+        role = 'STUDENT';
       }
-      if (response.data.role) {
-        userRole = String(response.data.role).toUpperCase();
-      }
-
-      // Nếu vẫn không có role => mặc định INSTRUCTOR (tuỳ bạn)
-      if (!userRole) {
-        console.warn('⚠️ Không tìm thấy role trong token/response, default INSTRUCTOR');
-        userRole = 'INSTRUCTOR';
-      }
-
-      // Chuẩn hoá chỉ 2 loại: ADMIN / INSTRUCTOR
-      if (userRole === 'ROLE_ADMIN') userRole = 'ADMIN';
-      if (userRole === 'ROLE_INSTRUCTOR' || userRole === 'TEACHER') userRole = 'INSTRUCTOR';
-
+      
+      console.log('🎯 Final role:', role);
+      
+      // Save user info
       const userData = {
-        username: usernameFromToken || formData.username,
-        role: userRole
+        username: formData.username,
+        role: role
       };
-
-      // LƯU USER
       localStorage.setItem('user', JSON.stringify(userData));
       console.log('💾 User data saved:', userData);
 
-      // BẮN EVENT CHO NAVBAR
-      window.dispatchEvent(
-        new CustomEvent('userLoginSuccess', {
-          detail: userData
-        })
-      );
-
-      console.log('✅ Login successful - redirecting by role');
-
-      // ĐÓNG MODAL NẾU CÓ
+      // Dispatch event for navbar update with full user data
+      window.dispatchEvent(new CustomEvent('userLoginSuccess', { 
+        detail: userData
+      }));
+      
+      console.log('✅ Login successful - redirecting to home');
+      
+      // Close modal if exists
       if (onClose) onClose();
-
-      // ĐIỀU HƯỚNG THEO ROLE
-      if (userRole === 'ADMIN') {
-        navigate('/admin/dashboard');
-      } else if (userRole === 'INSTRUCTOR') {
-        navigate('/instructor/courses');
-      } else {
-        navigate('/'); // fallback
-      }
+      
+      // Navigate to home
+      navigate('/');
+      
     } catch (error) {
       console.error('❌ Login error:', error);
+      console.error('Error details:', {
+        message: error.message,
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data,
+        config: error.config,
+      });
+      
+      // Get error message from response
       let errorMessage = 'Đăng nhập thất bại!';
-
-      if (error.response?.status === 403) {
+      
+      if (error.response?.status === 403 || error.response?.status === 401) {
         errorMessage = 'Tên đăng nhập hoặc mật khẩu không đúng!';
       } else if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
@@ -143,7 +145,7 @@ export default function LoginPage({ onClose, switchToRegister }) {
       } else if (error.message) {
         errorMessage = error.message;
       }
-
+      
       alert(`Lỗi: ${errorMessage}`);
     } finally {
       setIsLoading(false);
@@ -162,7 +164,6 @@ export default function LoginPage({ onClose, switchToRegister }) {
     alert('Tính năng quên mật khẩu đang được phát triển!');
   };
 
-  // ====== STYLES (giữ nguyên) ======
   const styles = {
     modalHeader: {
       textAlign: 'center',
@@ -199,8 +200,7 @@ export default function LoginPage({ onClose, switchToRegister }) {
       width: '100%',
       padding: '12px 16px',
       borderRadius: '8px',
-      border: '1px solid #CCCCCC',
-      
+      border: '1px solid #D1D5DB',
       fontSize: '14px',
       boxSizing: 'border-box',
       outline: 'none',
@@ -253,6 +253,7 @@ export default function LoginPage({ onClose, switchToRegister }) {
     },
   };
 
+  // Thêm CSS animation cho loading spinner
   const spinnerStyle = `
     @keyframes spin {
       from { transform: rotate(0deg); }
@@ -263,13 +264,14 @@ export default function LoginPage({ onClose, switchToRegister }) {
   return (
     <div>
       <style>{spinnerStyle}</style>
-
+      
       <div style={styles.modalHeader}>
         <h2 style={styles.modalTitle}>BKAP-PPX</h2>
         <p style={styles.modalSubtitle}>Đăng nhập vào hệ thống BKAP-PPX</p>
       </div>
 
       <form style={styles.formContainer} onSubmit={handleSubmit}>
+        {/* Email Field */}
         <div style={styles.fieldWrapper}>
           <label style={styles.inputLabel}>UserName</label>
           <input
@@ -283,6 +285,7 @@ export default function LoginPage({ onClose, switchToRegister }) {
           />
         </div>
 
+        {/* Password Field */}
         <div style={styles.fieldWrapper}>
           <label style={styles.inputLabel}>Mật khẩu</label>
           <input
@@ -296,11 +299,12 @@ export default function LoginPage({ onClose, switchToRegister }) {
           />
         </div>
 
-        <button
+        {/* Submit Button */}
+        <button 
           type="submit"
           style={{
             ...styles.submitButton,
-            ...(isLoading && styles.submitButtonDisabled),
+            ...(isLoading && styles.submitButtonDisabled)
           }}
           onMouseEnter={(e) => !isLoading && (e.target.style.backgroundColor = '#1D4ED8')}
           onMouseLeave={(e) => !isLoading && (e.target.style.backgroundColor = '#2563EB')}
@@ -316,15 +320,25 @@ export default function LoginPage({ onClose, switchToRegister }) {
           )}
         </button>
 
+        {/* Forgot Password */}
         <div style={styles.forgotPassword}>
-          <a href="#" onClick={handleForgotPassword} style={styles.switchLink}>
+          <a 
+            href="#" 
+            onClick={handleForgotPassword}
+            style={styles.switchLink}
+          >
             Quên mật khẩu?
           </a>
         </div>
 
+        {/* Switch to Register */}
         <div style={styles.switchText}>
           <span style={{ color: '#666666' }}>Bạn chưa có tài khoản? </span>
-          <a href="#" onClick={handleSwitchToRegister} style={styles.switchLink}>
+          <a 
+            href="#" 
+            onClick={handleSwitchToRegister}
+            style={styles.switchLink}
+          >
             Đăng ký ngay
           </a>
         </div>
