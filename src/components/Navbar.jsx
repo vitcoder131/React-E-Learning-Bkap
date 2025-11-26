@@ -63,7 +63,7 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
     };
 
     window.addEventListener('userLoginSuccess', handleUserLogin);
-    
+
     // Listen cho storage change từ localStorage (khác tab)
     const handleStorageChange = () => {
       const updatedUser = localStorage.getItem('user');
@@ -92,9 +92,9 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
   // ===== MENU THEO ROLE =====
   const getRoleSpecificMenu = () => {
     if (!user) return [];
-    
+
     const role = user.role?.toUpperCase();
-    
+
     if (role === 'INSTRUCTOR') {
       return [
         { label: "Slide", path: "/instructor/courses", icon: <VideoLibrary /> },
@@ -102,13 +102,13 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
         { label: "Thông báo", path: "/instructor/notifications", icon: <Notifications /> }
       ];
     }
-    
+
     if (role === 'ADMIN') {
       return [
         { label: "Quản lý", path: "/admin/dashboard", icon: <Dashboard /> }
       ];
     }
-    
+
     return [];
   };
 
@@ -372,25 +372,25 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
               ) : (
                 <>
                   {/* Hiển thị role */}
-                  <Chip 
+                  <Chip
                     label={
-                      user.role?.toUpperCase() === 'ADMIN' ? 'Quản trị viên' : 
-                      user.role?.toUpperCase() === 'INSTRUCTOR' ? 'Giảng viên' : 
-                      'Sinh viên'
+                      user.role?.toUpperCase() === 'ADMIN' ? 'Quản trị viên' :
+                        user.role?.toUpperCase() === 'INSTRUCTOR' ? 'Giảng viên' :
+                          'Sinh viên'
                     }
                     size="small"
                     color={user.role?.toUpperCase() === 'ADMIN' ? "secondary" : user.role?.toUpperCase() === 'INSTRUCTOR' ? "primary" : "default"}
                     variant="outlined"
                   />
-                  
+
                   <IconButton onClick={handleAvatarClick}>
                     <Avatar
-                      sx={{ 
-                        width: 40, 
+                      sx={{
+                        width: 40,
                         height: 40,
-                        bgcolor: user.role?.toUpperCase() === 'ADMIN' ? '#f44336' : 
-                                 user.role?.toUpperCase() === 'INSTRUCTOR' ? '#1976d2' : 
-                                 '#4caf50'
+                        bgcolor: user.role?.toUpperCase() === 'ADMIN' ? '#f44336' :
+                          user.role?.toUpperCase() === 'INSTRUCTOR' ? '#1976d2' :
+                            '#4caf50'
                       }}
                     >
                       {user.username?.charAt(0).toUpperCase()}
@@ -419,11 +419,11 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
                       sx={{
                         px: 2.5,
                         py: 2,
-                        background: user.role === 'admin' 
+                        background: user.role === 'admin'
                           ? "linear-gradient(135deg, #f44336 0%, #e57373 100%)"
                           : user.role === 'instructor'
-                          ? "linear-gradient(135deg, #1976d2 0%, #42a5f5 100%)"
-                          : "linear-gradient(135deg, #4caf50 0%, #81c784 100%)",
+                            ? "linear-gradient(135deg, #1976d2 0%, #42a5f5 100%)"
+                            : "linear-gradient(135deg, #4caf50 0%, #81c784 100%)",
                         color: "#fff",
                         display: "flex",
                         alignItems: "center",
@@ -431,9 +431,9 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
                       }}
                     >
                       <Avatar
-                        sx={{ 
-                          width: 48, 
-                          height: 48, 
+                        sx={{
+                          width: 48,
+                          height: 48,
                           border: "2px solid #fff",
                           bgcolor: 'transparent'
                         }}
@@ -559,7 +559,7 @@ const Navbar = ({ setShowLogin, setShowRegister }) => {
           sx={{
             fontWeight: 700,
             textAlign: "center",
-            background: user?.role === 'admin' 
+            background: user?.role === 'admin'
               ? "linear-gradient(135deg, #f44336 0%, #e57373 100%)"
               : "linear-gradient(135deg, #1976d2 0%, #42a5f5 100%)",
             color: "#fff",
