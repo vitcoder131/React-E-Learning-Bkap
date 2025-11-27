@@ -16,33 +16,39 @@ import {
   Github,
   Sparkles,
   ArrowRight,
+  CheckCircle2,
 } from "lucide-react";
 
-// ========== CONSTANTS & DATA ==========
+// ========== DATA CONSTANTS ==========
+// Giữ nguyên dữ liệu, nhưng tinh chỉnh màu sắc để đồng bộ với theme Blue/Indigo
 const STATS_DATA = [
   {
     icon: Users,
     label: "Thành viên",
     value: "1,500+",
-    bgColor: "from-blue-500 to-indigo-500",
+    color: "text-blue-600",
+    bg: "bg-blue-50",
   },
   {
     icon: GraduationCap,
     label: "Giảng viên",
     value: "120+",
-    bgColor: "from-orange-500 to-amber-500",
+    color: "text-indigo-600",
+    bg: "bg-indigo-50",
   },
   {
     icon: Presentation,
     label: "Slide chia sẻ",
     value: "800+",
-    bgColor: "from-green-500 to-emerald-500",
+    color: "text-sky-600",
+    bg: "bg-sky-50",
   },
   {
     icon: TrendingUp,
     label: "Chủ đề",
     value: "30+",
-    bgColor: "from-purple-500 to-pink-500",
+    color: "text-violet-600",
+    bg: "bg-violet-50",
   },
 ];
 
@@ -50,68 +56,59 @@ const FEATURES_DATA = [
   {
     icon: Lightbulb,
     title: "Sáng tạo không giới hạn",
-    desc: "Chia sẻ và phát triển ý tưởng bài giảng độc đáo với cộng đồng",
-    color: "text-orange-500",
-    bgColor: "from-orange-50 to-amber-50",
+    desc: "Không gian mở để chia sẻ ý tưởng và phát triển bài giảng độc đáo.",
+    color: "bg-blue-500",
   },
   {
     icon: TrendingUp,
-    title: "Phát triển liên tục",
-    desc: "Cập nhật kiến thức mới, công nghệ mới mỗi ngày",
-    color: "text-green-500",
-    bgColor: "from-green-50 to-emerald-50",
+    title: "Cập nhật liên tục",
+    desc: "Tiếp cận công nghệ và kiến thức mới nhất mỗi ngày từ cộng đồng.",
+    color: "bg-indigo-500",
   },
   {
     icon: Eye,
-    title: "Tầm nhìn xa",
-    desc: "Xây dựng nền tảng tri thức bền vững cho thế hệ tương lai",
-    color: "text-blue-500",
-    bgColor: "from-blue-50 to-indigo-50",
+    title: "Tầm nhìn bền vững",
+    desc: "Xây dựng nền tảng tri thức vững chắc cho thế hệ lập trình viên tương lai.",
+    color: "bg-sky-500",
   },
 ];
 
 const TEAM_DATA = [
   {
-    name: "Nguyễn An Lương",
+    name: "Nguyễn Anh Lương",
     role: "Founder & Lead Developer",
-    img: "",
+    img: "", // Placeholder for image logic
     skills: ["React", "Node.js", "MongoDB"],
-    gradient: "from-blue-500 to-indigo-500",
   },
   {
-    name: "Minh Anh",
+    name: "Trương Minh Quang",
     role: "UI/UX Designer",
     img: "",
-    skills: ["Figma", "Adobe XD", "Design System"],
-    gradient: "from-orange-500 to-amber-500",
+    skills: ["Figma", "Design System"],
   },
   {
-    name: "Hà Quang",
+    name: "Đinh Quốc Bảo",
     role: "Backend Engineer",
     img: "",
-    skills: ["Java", "Spring Boot", "MySQL"],
-    gradient: "from-green-500 to-emerald-500",
+    skills: ["Java", "Microservices"],
   },
 ];
 
 const VALUES_DATA = [
   {
     icon: Star,
-    title: "Chất lượng",
-    desc: "Cam kết nội dung chất lượng cao",
-    bgGradient: "from-yellow-500 to-orange-500",
+    title: "Chất lượng hàng đầu",
+    desc: "Chúng tôi cam kết nội dung được kiểm duyệt kỹ lưỡng, đảm bảo giá trị học thuật cao nhất.",
   },
   {
     icon: Users,
-    title: "Cộng đồng",
-    desc: "Xây dựng môi trường học tập tích cực",
-    bgGradient: "from-blue-500 to-indigo-500",
+    title: "Cộng đồng gắn kết",
+    desc: "Xây dựng môi trường học tập tích cực, nơi mọi người hỗ trợ nhau cùng tiến bộ.",
   },
   {
     icon: Award,
     title: "Chuyên nghiệp",
-    desc: "Tiêu chuẩn giảng dạy quốc tế",
-    bgGradient: "from-purple-500 to-pink-500",
+    desc: "Quy trình làm việc và tiêu chuẩn giảng dạy tiệm cận với môi trường quốc tế.",
   },
 ];
 
@@ -119,69 +116,81 @@ const VALUES_DATA = [
 export default function AboutPage() {
   const navigate = useNavigate();
   useScrollToTop();
-  
+
   const handleNavigation = (path) => {
     window.scrollTo(0, 0);
     navigate(path);
   };
 
   return (
-    <div className="min-h-screen bg-white overflow-x-hidden">
-      {/* HERO SECTION */}
-      <div className="relative py-20 md:py-32 bg-gradient-to-br from-indigo-500 to-purple-700 text-white overflow-hidden" style={{ background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" }}>
-        <div className="absolute inset-0">
-          <div className="absolute top-20 left-10 w-96 h-96 bg-white opacity-10 rounded-full filter blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-pink-300 opacity-10 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-        </div>
+    <div className="min-h-screen bg-slate-50 font-sans selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
+      
+      {/* 1. HERO SECTION - Modern Blue Gradient & Glassmorphism */}
+      <div className="relative pt-32 pb-48 md:pt-40 md:pb-64 overflow-hidden bg-slate-900">
+        {/* Background Gradients */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-indigo-700 to-violet-800 opacity-95"></div>
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-soft-light"></div>
+        
+        {/* Animated Orbs */}
+        <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-blue-400/20 rounded-full blur-[120px] animate-pulse"></div>
+        <div className="absolute bottom-[-10%] right-[-5%] w-[500px] h-[500px] bg-indigo-400/20 rounded-full blur-[100px] animate-pulse delay-1000"></div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-6">
-            <div className="inline-flex items-center gap-2 px-5 py-2 bg-white/20 backdrop-blur-sm rounded-full text-sm font-semibold">
-              <Sparkles className="w-4 h-4" />
-              <span>Về chúng tôi</span>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
+          <div className="space-y-8 animate-fade-in-up">
+            <div className="inline-flex items-center gap-2 px-5 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-blue-50 text-sm font-semibold shadow-lg hover:bg-white/20 transition-all cursor-default">
+              <Sparkles className="w-4 h-4 text-blue-200" />
+              <span>Chào mừng đến với Aptech Slide Library</span>
             </div>
-            
-            <h1 className="text-5xl md:text-7xl font-black tracking-tight">
-              Aptech Slide Library
+
+            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-white drop-shadow-sm leading-tight">
+              Nơi tri thức <br className="hidden md:block" />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 to-indigo-200">
+                được chia sẻ & lan tỏa
+              </span>
             </h1>
-            
-            <p className="text-lg md:text-xl max-w-3xl mx-auto leading-relaxed opacity-95">
-              Nền tảng chia sẻ, học hỏi và sáng tạo bài giảng dành cho cộng đồng Aptech Việt
-              Nam. Kết nối giảng viên, sinh viên và lan tỏa tri thức qua từng slide chất lượng.
+
+            <p className="text-lg md:text-xl max-w-2xl mx-auto leading-relaxed text-blue-100/90 font-medium">
+              Nền tảng kết nối giảng viên và sinh viên Aptech Việt Nam. 
+              Cùng nhau xây dựng kho tàng bài giảng chất lượng cao.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
               <button
                 onClick={() => handleNavigation("/contact")}
-                className="px-8 py-4 border-2 border-white bg-white text-blue-600 font-bold rounded-2xl hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+                className="group px-8 py-4 bg-white text-indigo-700 font-bold rounded-full shadow-xl shadow-blue-900/20 hover:shadow-2xl hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2"
               >
-                Liên hệ
+                Liên hệ ngay
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
+              <button
+                onClick={() => handleNavigation("/")} // Giả sử về trang chủ hoặc explore
+                className="px-8 py-4 bg-transparent border border-white/30 text-white font-bold rounded-full hover:bg-white/10 transition-all duration-300 backdrop-blur-sm"
+              >
+                Khám phá thư viện
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* STATS SECTION */}
-      <div className="relative -mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* 2. STATS SECTION - Floating Cards */}
+      <div className="relative -mt-24 md:-mt-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {STATS_DATA.map((stat, index) => {
             const Icon = stat.icon;
             return (
               <div
                 key={index}
-                className="group bg-white rounded-3xl p-8 shadow-xl border border-gray-100 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300"
+                className="group bg-white rounded-3xl p-8 shadow-xl shadow-blue-900/5 hover:shadow-2xl hover:shadow-blue-900/10 hover:-translate-y-2 transition-all duration-300 border border-gray-100 flex flex-col items-center justify-center text-center"
               >
-                <div className="text-center space-y-4">
-                  <div className={`w-16 h-16 mx-auto bg-gradient-to-br ${stat.bgColor} rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                    <Icon className="w-8 h-8 text-white" />
-                  </div>
-                  <div className={`text-5xl font-black bg-gradient-to-br ${stat.bgColor} bg-clip-text text-transparent`}>
-                    {stat.value}
-                  </div>
-                  <div className="text-gray-600 font-semibold text-lg">
-                    {stat.label}
-                  </div>
+                <div className={`w-16 h-16 mb-4 rounded-2xl ${stat.bg} ${stat.color} flex items-center justify-center transition-transform duration-300 group-hover:scale-110`}>
+                  <Icon className="w-8 h-8" />
+                </div>
+                <div className="text-4xl font-black text-slate-800 mb-1">
+                  {stat.value}
+                </div>
+                <div className="text-slate-500 font-semibold text-sm uppercase tracking-wide">
+                  {stat.label}
                 </div>
               </div>
             );
@@ -189,75 +198,66 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* MISSION & VISION */}
-      <div className="py-20 md:py-32 bg-gray-50">
+      {/* 3. MISSION & VISION - Asymmetrical Layout */}
+      <div className="py-24 md:py-32 bg-slate-50 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-3xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
-              <img
-                src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                alt="Mission"
-                className="relative rounded-3xl shadow-2xl w-full h-[400px] lg:h-[500px] object-cover group-hover:scale-[1.02] transition-transform duration-500"
-              />
-            </div>
-
-            <div className="space-y-8">
+          <div className="flex flex-col lg:flex-row items-center gap-16">
+            {/* Left Content */}
+            <div className="lg:w-1/2 space-y-8">
               <div>
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-500 text-white rounded-full text-sm font-bold mb-4">
-                  <Lightbulb className="w-4 h-4" />
-                  <span>Sứ mệnh & Tầm nhìn</span>
-                </div>
-                <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
-                  Kiến tạo tương lai giáo dục
+                <span className="text-indigo-600 font-bold tracking-wider text-sm uppercase mb-2 block">Về chúng tôi</span>
+                <h2 className="text-4xl md:text-5xl font-bold text-slate-900 leading-tight">
+                  Kiến tạo tương lai <br />
+                  <span className="text-blue-600">giáo dục công nghệ</span>
                 </h2>
               </div>
+              
+              <p className="text-lg text-slate-600 leading-relaxed">
+                Aptech Slide Library không chỉ là một kho lưu trữ. Đây là một hệ sinh thái sống động nơi tri thức được cập nhật từng giờ, giúp giảng viên tối ưu hóa bài giảng và sinh viên tiếp cận kiến thức chuẩn quốc tế.
+              </p>
 
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-2xl p-6 hover:shadow-xl transition-all">
-                <div className="flex items-start gap-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Eye className="w-7 h-7 text-white" />
+              <div className="space-y-4">
+                {[
+                  "Nền tảng chia sẻ slide học thuật hàng đầu.",
+                  "Kết nối cộng đồng Aptech trên toàn quốc.",
+                  "Hỗ trợ công cụ giảng dạy trực quan."
+                ].map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-3">
+                    <CheckCircle2 className="w-6 h-6 text-blue-500 flex-shrink-0" />
+                    <span className="text-slate-700 font-medium">{item}</span>
                   </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-blue-600 mb-2">Tầm nhìn</h3>
-                    <p className="text-gray-700 leading-relaxed">
-                      Trở thành nền tảng chia sẻ slide học thuật hàng đầu của cộng đồng
-                      Aptech Việt Nam, nơi tri thức được lan tỏa và phát triển không ngừng.
-                    </p>
-                  </div>
-                </div>
+                ))}
               </div>
 
-              <div className="bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-200 rounded-2xl p-6 hover:shadow-xl transition-all">
-                <div className="flex items-start gap-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-orange-500 to-amber-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Rocket className="w-7 h-7 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-orange-600 mb-2">Sứ mệnh</h3>
-                    <p className="text-gray-700 leading-relaxed">
-                      Kết nối giảng viên, sinh viên, lập trình viên để lan tỏa tri thức qua
-                      từng bài giảng sáng tạo và chất lượng cao.
-                    </p>
-                  </div>
-                </div>
+              <div className="pt-4">
               </div>
+            </div>
+
+            {/* Right Image Composition */}
+            <div className="lg:w-1/2 relative">
+              <div className="relative z-10 rounded-[2.5rem] overflow-hidden shadow-2xl shadow-blue-900/20 border-8 border-white">
+                <img
+                  src="https://images.unsplash.com/photo-1531482615713-2afd69097998?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                  alt="Team working"
+                  className="w-full h-auto object-cover hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+              {/* Decorative Elements */}
+              <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-indigo-600 rounded-3xl -z-0 opacity-20 rotate-12"></div>
+              <div className="absolute -top-10 -left-10 w-40 h-40 bg-blue-400 rounded-full -z-0 opacity-20 blur-2xl"></div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* CORE VALUES */}
-      <div className="py-20 md:py-32">
+      {/* 4. VALUES - Grid Cards */}
+      <div className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full text-sm font-bold mb-4">
-              <Star className="w-4 h-4" />
-              <span>Giá trị cốt lõi</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
-              Những gì chúng tôi tin tưởng
-            </h2>
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Giá trị cốt lõi</h2>
+            <p className="text-slate-600 text-lg">
+              Những nguyên tắc định hình văn hóa và cách chúng tôi phục vụ cộng đồng.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -266,17 +266,13 @@ export default function AboutPage() {
               return (
                 <div
                   key={index}
-                  className="group bg-white border-2 border-gray-200 rounded-3xl p-8 text-center hover:border-purple-500 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300"
+                  className="group p-8 rounded-3xl bg-slate-50 border border-slate-100 hover:bg-white hover:border-blue-100 hover:shadow-xl hover:shadow-blue-900/5 transition-all duration-300"
                 >
-                  <div className={`w-20 h-20 mx-auto bg-gradient-to-br ${value.bgGradient} rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-                    <Icon className="w-10 h-10 text-white" />
+                  <div className="w-14 h-14 bg-white rounded-2xl shadow-md flex items-center justify-center mb-6 group-hover:bg-blue-600 transition-colors duration-300">
+                    <Icon className="w-7 h-7 text-blue-600 group-hover:text-white transition-colors duration-300" />
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">
-                    {value.title}
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    {value.desc}
-                  </p>
+                  <h3 className="text-xl font-bold text-slate-900 mb-3">{value.title}</h3>
+                  <p className="text-slate-600 leading-relaxed">{value.desc}</p>
                 </div>
               );
             })}
@@ -284,36 +280,27 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* FEATURES */}
-      <div className="py-20 md:py-32 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-full text-sm font-bold mb-4">
-              <Rocket className="w-4 h-4" />
-              <span>Điểm nổi bật</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
-              Tại sao chọn chúng tôi?
-            </h2>
+      {/* 5. WHY CHOOSE US - Feature Highlights */}
+      <div className="py-24 bg-slate-900 text-white relative overflow-hidden">
+        {/* Background Patterns */}
+        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#4f46e5_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="mb-16 md:text-center max-w-3xl mx-auto">
+             <h2 className="text-3xl md:text-4xl font-bold mb-6">Tại sao chọn Aptech Slide Library?</h2>
+             <p className="text-slate-300 text-lg">Nền tảng được tối ưu hóa cho trải nghiệm học tập và chia sẻ tốt nhất.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {FEATURES_DATA.map((feature, index) => {
               const Icon = feature.icon;
               return (
-                <div
-                  key={index}
-                  className="group bg-white rounded-3xl p-8 text-center hover:shadow-2xl hover:-translate-y-2 transition-all duration-300"
-                >
-                  <div className={`w-20 h-20 mx-auto bg-gradient-to-br ${feature.bgColor} border-2 border-gray-200 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-                    <Icon className={`w-10 h-10 ${feature.color}`} />
+                <div key={index} className="bg-slate-800/50 backdrop-blur-sm p-8 rounded-3xl border border-slate-700 hover:border-blue-500/50 transition-colors duration-300">
+                  <div className={`w-12 h-12 ${feature.color} rounded-xl flex items-center justify-center mb-6 shadow-lg shadow-blue-500/20`}>
+                    <Icon className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-4">
-                    {feature.title}
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    {feature.desc}
-                  </p>
+                  <h3 className="text-xl font-bold mb-3 text-white">{feature.title}</h3>
+                  <p className="text-slate-400 leading-relaxed">{feature.desc}</p>
                 </div>
               );
             })}
@@ -321,64 +308,47 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* TEAM SECTION */}
-      <div className="py-20 md:py-32">
+      {/* 6. TEAM SECTION - Clean Profile Cards */}
+      <div className="py-24 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-500 text-white rounded-full text-sm font-bold mb-4">
-              <Users className="w-4 h-4" />
-              <span>Đội ngũ</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-              Gặp gỡ đội ngũ phát triển
-            </h2>
-            <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-              Những con người đầy nhiệt huyết đang xây dựng nền tảng học tập tốt nhất cho cộng đồng
-            </p>
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Đội ngũ phát triển</h2>
+            <p className="text-slate-600">Gặp gỡ những người đứng sau nền tảng</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {TEAM_DATA.map((member, index) => (
               <div
                 key={index}
-                className="group bg-white border-2 border-gray-200 rounded-3xl p-8 text-center hover:border-purple-500 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300"
+                className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col items-center"
               >
-                <div className={`w-32 h-32 mx-auto mb-6 rounded-full bg-gradient-to-br ${member.gradient} p-1`}>
-                  <div className="w-full h-full rounded-full bg-gray-100 flex items-center justify-center border-4 border-white group-hover:scale-105 transition-transform">
-                    <span className={`text-5xl font-black bg-gradient-to-br ${member.gradient} bg-clip-text text-transparent`}>
-                      {member.name.charAt(0)}
-                    </span>
-                  </div>
+                <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 p-1 mb-4">
+                    <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
+                        {/* Placeholder Avatar */}
+                        <span className="text-3xl font-bold text-blue-600">{member.name.charAt(0)}</span>
+                    </div>
+                </div>
+                <h3 className="text-xl font-bold text-slate-900">{member.name}</h3>
+                <p className="text-blue-600 font-medium text-sm mb-4">{member.role}</p>
+                
+                <div className="flex gap-2 mb-6">
+                    {member.skills.map((skill, idx) => (
+                        <span key={idx} className="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
+                            {skill}
+                        </span>
+                    ))}
                 </div>
 
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                  {member.name}
-                </h3>
-                <p className="text-gray-600 font-semibold mb-4">
-                  {member.role}
-                </p>
-
-                <div className="flex flex-wrap justify-center gap-2 mb-6">
-                  {member.skills.map((skill, idx) => (
-                    <span
-                      key={idx}
-                      className={`px-3 py-1 bg-gradient-to-br ${member.gradient} bg-opacity-10 text-gray-700 rounded-lg text-xs font-bold`}
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex justify-center gap-3">
-                  <button className={`w-10 h-10 rounded-xl bg-gradient-to-br ${member.gradient} bg-opacity-10 flex items-center justify-center hover:scale-110 transition-transform`}>
-                    <Mail className="w-5 h-5 text-gray-600" />
-                  </button>
-                  <button className={`w-10 h-10 rounded-xl bg-gradient-to-br ${member.gradient} bg-opacity-10 flex items-center justify-center hover:scale-110 transition-transform`}>
-                    <Linkedin className="w-5 h-5 text-gray-600" />
-                  </button>
-                  <button className={`w-10 h-10 rounded-xl bg-gradient-to-br ${member.gradient} bg-opacity-10 flex items-center justify-center hover:scale-110 transition-transform`}>
-                    <Github className="w-5 h-5 text-gray-600" />
-                  </button>
+                <div className="flex gap-4 mt-auto">
+                    <button className="p-2 rounded-full bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                        <Github className="w-5 h-5" />
+                    </button>
+                    <button className="p-2 rounded-full bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                        <Linkedin className="w-5 h-5" />
+                    </button>
+                    <button className="p-2 rounded-full bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-colors">
+                        <Mail className="w-5 h-5" />
+                    </button>
                 </div>
               </div>
             ))}
@@ -386,30 +356,30 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* CTA SECTION */}
-      <div className="py-20 md:py-32 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white relative overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-20 left-10 w-96 h-96 bg-white opacity-10 rounded-full filter blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-pink-300 opacity-10 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-        </div>
-
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          <h2 className="text-4xl md:text-5xl font-bold text-white">
-            Sẵn sàng bắt đầu hành trình học tập cùng chúng tôi?
+      {/* 7. CTA SECTION */}
+      <div className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 bg-blue-600"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-indigo-800"></div>
+        <div className="absolute inset-0 opacity-20 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] mix-blend-overlay"></div>
+        
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white space-y-8 z-10">
+          <h2 className="text-4xl md:text-5xl font-bold leading-tight">
+            Sẵn sàng để chia sẻ & học hỏi?
           </h2>
-          <p className="text-xl opacity-95 max-w-2xl mx-auto">
-            Tham gia cộng đồng ngay hôm nay để khám phá tri thức và kết nối với hàng nghìn giáo viên
+          <p className="text-xl text-blue-100 max-w-2xl mx-auto">
+            Tham gia cộng đồng Aptech Slide Library ngay hôm nay để không bỏ lỡ những bài giảng giá trị.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
+          <div className="flex justify-center gap-4 pt-4">
             <button
               onClick={() => handleNavigation("/contact")}
-              className="px-8 py-4 border-2 border-white bg-white text-blue-600 font-bold rounded-2xl hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+              className="px-10 py-4 bg-white text-blue-700 font-bold rounded-full shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300"
             >
-              Liên hệ với chúng tôi
+              Liên hệ ngay
             </button>
           </div>
         </div>
       </div>
+
     </div>
   );
 }

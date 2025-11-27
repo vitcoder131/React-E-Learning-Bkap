@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   Camera,
   Save,
@@ -6,537 +6,368 @@ import {
   Mail,
   Phone,
   Calendar,
-  Edit3,
-  CheckCircle,
   MapPin,
   Briefcase,
-  GraduationCap,
+  Building,
+  Link as LinkIcon,
   Facebook,
-  Twitter,
   Linkedin,
+  Twitter,
   Instagram,
-  Award,
-  TrendingUp,
-  Target,
-  X,
-  Link2,
+  CheckCircle,
+  Loader2,
+  Globe,
+  Github,
 } from "lucide-react";
-import { useScrollToTop } from "../hooks/useScrollToTop";
 
-export default function ProfilePage() {
-  useScrollToTop();
-  const [form, setForm] = useState({
-    name: "Nguyễn Văn A",
-    email: "a@example.com",
-    phone: "0912345678",
-    birthday: "1990-01-01",
-    avatarUrl: "https://i.pravatar.cc/150?img=3",
-    location: "Hà Nội, Việt Nam",
-    occupation: "Full Stack Developer",
-    company: "Aptech Vietnam",
-    bio: "Passionate developer with 5+ years of experience in web development. Love creating beautiful and functional applications.",
-    facebook: "facebook.com/user",
-    linkedin: "linkedin.com/in/user",
-    twitter: "twitter.com/user",
-    instagram: "instagram.com/user",
+// --- Components con để tái sử dụng ---
+
+// 1. Input Group Component
+const InputGroup = ({ label, icon: Icon, type = "text", value, onChange, disabled, placeholder }) => (
+  <div className="space-y-2">
+    <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+      {label}
+    </label>
+    <div className="relative group">
+      {Icon && (
+        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-600 transition-colors">
+          <Icon size={18} />
+        </div>
+      )}
+      <input
+        type={type}
+        value={value || ""}
+        onChange={onChange}
+        disabled={disabled}
+        placeholder={placeholder}
+        className={`w-full ${Icon ? "pl-10" : "pl-4"} pr-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed font-medium`}
+      />
+    </div>
+  </div>
+);
+
+// 2. Tab Button Component
+const TabButton = ({ active, onClick, icon: Icon, label }) => (
+  <button
+    onClick={onClick}
+    className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all duration-200 ${
+      active
+        ? "bg-indigo-50 text-indigo-600 shadow-sm ring-1 ring-indigo-200"
+        : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+    }`}
+  >
+    <Icon size={18} />
+    {label}
+  </button>
+);
+
+// 3. Skeleton Loading Component (Hiệu ứng khi đang tải dữ liệu)
+const ProfileSkeleton = () => (
+  <div className="animate-pulse space-y-8">
+    <div className="h-48 bg-gray-200 rounded-3xl w-full"></div>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="h-96 bg-gray-200 rounded-3xl col-span-1"></div>
+      <div className="h-96 bg-gray-200 rounded-3xl col-span-2"></div>
+    </div>
+  </div>
+);
+
+export default function ModernProfilePage() {
+  // --- State Management ---
+  const [isLoading, setIsLoading] = useState(true); // Giả lập trạng thái đang fetch API
+  const [activeTab, setActiveTab] = useState("general"); // 'general' | 'work' | 'social'
+  const [isSaving, setIsSaving] = useState(false);
+  const fileInputRef = useRef(null);
+
+  // State dữ liệu người dùng (Khởi tạo rỗng để chờ API)
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    birthday: "",
+    address: "",
+    avatar: "",
+    occupation: "",
+    company: "",
+    bio: "",
+    website: "",
+    facebook: "",
+    linkedin: "",
+    twitter: "",
+    instagram: "",
+    github: "",
   });
 
-  const [snack, setSnack] = useState({ open: false, message: "", type: "success" });
-  const [isEditing, setIsEditing] = useState(false);
-  const fileInputRef = useRef();
+  // --- API Simulation ---
+  useEffect(() => {
+    // Đây là nơi bạn sẽ gọi API: axios.get('/api/me')...
+    // Mô phỏng việc lấy dữ liệu mất 1.5 giây
+    const fetchData = async () => {
+      setTimeout(() => {
+        setFormData({
+            // Dữ liệu giả lập nhận từ API (Bỏ phần này đi khi bạn nối API thật)
+            name: "Nguyễn Văn A",
+            email: "nguyenvana@example.com",
+            phone: "0912 345 678",
+            birthday: "1995-08-15",
+            address: "Hà Nội, Việt Nam",
+            avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80",
+            occupation: "Senior Frontend Developer",
+            company: "Tech Solutions Inc.",
+            bio: "Lập trình viên đam mê UI/UX với 5 năm kinh nghiệm ReactJS.",
+            website: "https://nguyenvana.dev",
+            facebook: "facebook.com",
+            linkedin: "linkedin.com",
+            twitter: "",
+            instagram: "",
+            github: "github.com",
+        });
+        setIsLoading(false);
+      }, 1500);
+    };
 
-  const onChange = (key) => (e) => setForm((s) => ({ ...s, [key]: e.target.value }));
+    fetchData();
+  }, []);
 
-  const handleAvatarClick = () => fileInputRef.current.click();
+  // --- Handlers ---
+  const handleChange = (e, field) => {
+    setFormData({ ...formData, [field]: e.target.value });
+  };
 
-  const handleAvatarChange = (e) => {
+  const handleAvatarClick = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onload = () => setForm((s) => ({ ...s, avatarUrl: reader.result }));
-      reader.readAsDataURL(file);
+      // Xử lý upload ảnh ở đây (gửi lên server lấy URL về)
+      const imageUrl = URL.createObjectURL(file);
+      setFormData({ ...formData, avatar: imageUrl });
     }
   };
 
-  const handleSave = () => {
-    setSnack({ open: true, message: "Đã lưu thông tin cá nhân thành công!", type: "success" });
-    setIsEditing(false);
-    setTimeout(() => setSnack({ ...snack, open: false }), 3000);
+  const handleSubmit = async () => {
+    setIsSaving(true);
+    // Giả lập gọi API update
+    setTimeout(() => {
+      setIsSaving(false);
+      alert("Cập nhật thông tin thành công!"); // Bạn có thể thay bằng Toast/Snackbar
+    }, 1000);
   };
 
-  const profileCompleteness = 85;
+  // --- Render ---
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-6 md:p-12">
+        <div className="max-w-7xl mx-auto">
+          <ProfileSkeleton />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 relative overflow-hidden">
-      {/* Animated Background */}
-      <div className="absolute inset-0">
-        <div className="absolute top-20 left-10 w-96 h-96 bg-white opacity-5 rounded-full filter blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-pink-300 opacity-10 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute top-1/2 left-1/2 w-80 h-80 bg-purple-300 opacity-5 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-      </div>
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* LEFT COLUMN - Profile Card */}
-          <div className="lg:col-span-1">
-            <div className="bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden sticky top-8">
-              {/* Header Background */}
-              <div className="h-32 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 relative">
-                <div className="absolute inset-0 bg-black/10"></div>
-              </div>
-
-              {/* Avatar Section */}
-              <div className="relative px-6 pb-6">
-                <div className="flex flex-col items-center -mt-20">
-                  <div
-                    className="relative cursor-pointer group"
-                    onClick={handleAvatarClick}
-                  >
-                    <div className="w-36 h-36 rounded-full border-6 border-white shadow-2xl overflow-hidden">
-                      <img
-                        src={form.avatarUrl}
-                        alt={form.name}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                      />
-                    </div>
-                    
-                    {/* Hover Overlay */}
-                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
-                      <Camera className="w-8 h-8 text-white" />
-                    </div>
-
-                    {/* Verified Badge */}
-                    <div className="absolute bottom-2 right-2 w-10 h-10 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-full border-4 border-white shadow-lg flex items-center justify-center">
-                      <CheckCircle className="w-5 h-5 text-white" />
-                    </div>
-
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleAvatarChange}
-                      accept="image/*"
-                      className="hidden"
-                    />
-                  </div>
-
-                  {/* Name & Title */}
-                  <h2 className="text-2xl font-black text-gray-900 mt-4 text-center">
-                    {form.name}
-                  </h2>
-                  <p className="text-gray-600 font-medium text-center mt-1">
-                    {form.occupation}
-                  </p>
-
-                  {/* Badges */}
-                  <div className="flex gap-2 mt-4">
-                    <span className="px-4 py-1.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold rounded-full shadow-lg flex items-center gap-1.5">
-                      <Award className="w-3.5 h-3.5" />
-                      Pro Member
-                    </span>
-                    <span className="px-4 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-500 text-white text-xs font-bold rounded-full shadow-lg flex items-center gap-1.5">
-                      <CheckCircle className="w-3.5 h-3.5" />
-                      Verified
-                    </span>
-                  </div>
-
-                  {/* Divider */}
-                  <div className="w-full h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent my-6"></div>
-
-                  {/* Profile Completeness */}
-                  <div className="w-full mb-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-bold text-gray-900">Hoàn thiện hồ sơ</span>
-                      <span className="text-sm font-black text-purple-600">{profileCompleteness}%</span>
-                    </div>
-                    <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-full transition-all duration-500 relative overflow-hidden"
-                        style={{ width: `${profileCompleteness}%` }}
-                      >
-                        <div className="absolute inset-0 bg-white/30 animate-pulse"></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Divider */}
-                  <div className="w-full h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent mb-6"></div>
-
-                  {/* Contact Info */}
-                  <div className="w-full space-y-4">
-                    <div className="flex items-center gap-3 text-gray-700 hover:text-purple-600 transition-colors group">
-                      <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center group-hover:bg-purple-200 transition-colors">
-                        <Mail className="w-5 h-5 text-purple-600" />
-                      </div>
-                      <span className="text-sm font-medium truncate">{form.email}</span>
-                    </div>
-
-                    <div className="flex items-center gap-3 text-gray-700 hover:text-purple-600 transition-colors group">
-                      <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center group-hover:bg-indigo-200 transition-colors">
-                        <Phone className="w-5 h-5 text-indigo-600" />
-                      </div>
-                      <span className="text-sm font-medium">{form.phone}</span>
-                    </div>
-
-                    <div className="flex items-center gap-3 text-gray-700 hover:text-purple-600 transition-colors group">
-                      <div className="w-10 h-10 bg-pink-100 rounded-xl flex items-center justify-center group-hover:bg-pink-200 transition-colors">
-                        <MapPin className="w-5 h-5 text-pink-600" />
-                      </div>
-                      <span className="text-sm font-medium">{form.location}</span>
-                    </div>
-                  </div>
-
-                  {/* Stats */}
-                  <div className="w-full grid grid-cols-3 gap-3 mt-6">
-                    <div className="bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-200 p-3 rounded-2xl text-center hover:shadow-lg transition-all">
-                      <Target className="w-5 h-5 text-indigo-600 mx-auto mb-1" />
-                      <div className="text-xl font-black text-indigo-600">12</div>
-                      <div className="text-xs text-gray-600 font-semibold">Khóa học</div>
-                    </div>
-                    <div className="bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-200 p-3 rounded-2xl text-center hover:shadow-lg transition-all">
-                      <TrendingUp className="w-5 h-5 text-purple-600 mx-auto mb-1" />
-                      <div className="text-xl font-black text-purple-600">45</div>
-                      <div className="text-xs text-gray-600 font-semibold">Bài học</div>
-                    </div>
-                    <div className="bg-gradient-to-br from-pink-50 to-orange-50 border-2 border-pink-200 p-3 rounded-2xl text-center hover:shadow-lg transition-all">
-                      <Award className="w-5 h-5 text-pink-600 mx-auto mb-1" />
-                      <div className="text-xl font-black text-pink-600">8</div>
-                      <div className="text-xs text-gray-600 font-semibold">Chứng chỉ</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT COLUMN - Forms */}
-          <div className="lg:col-span-3 space-y-6">
-            {/* Header Card */}
-            <div className="bg-white/95 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl border border-white/50">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                  <h1 className="text-3xl font-black bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-                    Thông tin cá nhân
-                  </h1>
-                  <p className="text-gray-600 font-medium mt-1">Quản lý hồ sơ của bạn</p>
-                </div>
-                <button
-                  onClick={() => setIsEditing(!isEditing)}
-                  className={`px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all duration-300 ${
-                    isEditing
-                      ? "bg-white border-2 border-gray-300 text-gray-700 hover:border-gray-400"
-                      : "bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:shadow-xl hover:shadow-purple-500/50 hover:-translate-y-0.5"
-                  }`}
-                >
-                  {isEditing ? (
-                    <>
-                      <X className="w-5 h-5" />
-                      <span>Hủy</span>
-                    </>
-                  ) : (
-                    <>
-                      <Edit3 className="w-5 h-5" />
-                      <span>Chỉnh sửa</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Basic Info Card */}
-            <div className="bg-white/95 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl border border-white/50">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
-                  <User className="w-6 h-6 text-white" />
-                </div>
-                <h2 className="text-2xl font-black text-gray-900">Thông tin cơ bản</h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Họ và tên</label>
-                  <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="text"
-                      disabled={!isEditing}
-                      value={form.name}
-                      onChange={onChange("name")}
-                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl font-medium transition-all ${
-                        isEditing
-                          ? "border-purple-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-100 bg-white"
-                          : "border-gray-200 bg-gray-50 text-gray-600"
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Email</label>
-                  <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="email"
-                      disabled
-                      value={form.email}
-                      className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl font-medium bg-gray-50 text-gray-600"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Số điện thoại</label>
-                  <div className="relative">
-                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="tel"
-                      disabled={!isEditing}
-                      value={form.phone}
-                      onChange={onChange("phone")}
-                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl font-medium transition-all ${
-                        isEditing
-                          ? "border-purple-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-100 bg-white"
-                          : "border-gray-200 bg-gray-50 text-gray-600"
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Ngày sinh</label>
-                  <div className="relative">
-                    <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="date"
-                      disabled={!isEditing}
-                      value={form.birthday}
-                      onChange={onChange("birthday")}
-                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl font-medium transition-all ${
-                        isEditing
-                          ? "border-purple-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-100 bg-white"
-                          : "border-gray-200 bg-gray-50 text-gray-600"
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Địa chỉ</label>
-                  <div className="relative">
-                    <MapPin className="absolute left-4 top-4 w-5 h-5 text-gray-400" />
-                    <input
-                      type="text"
-                      disabled={!isEditing}
-                      value={form.location}
-                      onChange={onChange("location")}
-                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl font-medium transition-all ${
-                        isEditing
-                          ? "border-purple-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-100 bg-white"
-                          : "border-gray-200 bg-gray-50 text-gray-600"
-                      }`}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Job Info Card */}
-            <div className="bg-white/95 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl border border-white/50">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl flex items-center justify-center shadow-lg">
-                  <Briefcase className="w-6 h-6 text-white" />
-                </div>
-                <h2 className="text-2xl font-black text-gray-900">Thông tin nghề nghiệp</h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Nghề nghiệp</label>
-                  <div className="relative">
-                    <Briefcase className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="text"
-                      disabled={!isEditing}
-                      value={form.occupation}
-                      onChange={onChange("occupation")}
-                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl font-medium transition-all ${
-                        isEditing
-                          ? "border-purple-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-100 bg-white"
-                          : "border-gray-200 bg-gray-50 text-gray-600"
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Công ty</label>
-                  <div className="relative">
-                    <GraduationCap className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="text"
-                      disabled={!isEditing}
-                      value={form.company}
-                      onChange={onChange("company")}
-                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl font-medium transition-all ${
-                        isEditing
-                          ? "border-purple-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-100 bg-white"
-                          : "border-gray-200 bg-gray-50 text-gray-600"
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Giới thiệu bản thân</label>
-                  <textarea
-                    disabled={!isEditing}
-                    value={form.bio}
-                    onChange={onChange("bio")}
-                    rows={4}
-                    className={`w-full px-4 py-3 border-2 rounded-xl font-medium transition-all resize-none ${
-                      isEditing
-                        ? "border-purple-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-100 bg-white"
-                        : "border-gray-200 bg-gray-50 text-gray-600"
-                    }`}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Social Links Card */}
-            <div className="bg-white/95 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl border border-white/50">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-pink-600 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg">
-                  <Link2 className="w-6 h-6 text-white" />
-                </div>
-                <h2 className="text-2xl font-black text-gray-900">Liên kết mạng xã hội</h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Facebook</label>
-                  <div className="relative">
-                    <Facebook className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-blue-600" />
-                    <input
-                      type="text"
-                      disabled={!isEditing}
-                      value={form.facebook}
-                      onChange={onChange("facebook")}
-                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl font-medium transition-all ${
-                        isEditing
-                          ? "border-purple-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-100 bg-white"
-                          : "border-gray-200 bg-gray-50 text-gray-600"
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">LinkedIn</label>
-                  <div className="relative">
-                    <Linkedin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-blue-700" />
-                    <input
-                      type="text"
-                      disabled={!isEditing}
-                      value={form.linkedin}
-                      onChange={onChange("linkedin")}
-                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl font-medium transition-all ${
-                        isEditing
-                          ? "border-purple-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-100 bg-white"
-                          : "border-gray-200 bg-gray-50 text-gray-600"
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Twitter</label>
-                  <div className="relative">
-                    <Twitter className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-sky-500" />
-                    <input
-                      type="text"
-                      disabled={!isEditing}
-                      value={form.twitter}
-                      onChange={onChange("twitter")}
-                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl font-medium transition-all ${
-                        isEditing
-                          ? "border-purple-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-100 bg-white"
-                          : "border-gray-200 bg-gray-50 text-gray-600"
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Instagram</label>
-                  <div className="relative">
-                    <Instagram className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-pink-600" />
-                    <input
-                      type="text"
-                      disabled={!isEditing}
-                      value={form.instagram}
-                      onChange={onChange("instagram")}
-                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-xl font-medium transition-all ${
-                        isEditing
-                          ? "border-purple-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-100 bg-white"
-                          : "border-gray-200 bg-gray-50 text-gray-600"
-                      }`}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Save Buttons */}
-            {isEditing && (
-              <div className="flex justify-end gap-4">
-                <button
-                  onClick={() => setIsEditing(false)}
-                  className="px-8 py-4 border-2 border-gray-300 text-gray-700 font-bold rounded-2xl hover:border-gray-400 hover:bg-gray-50 transition-all duration-300"
-                >
-                  Hủy bỏ
-                </button>
-                <button
-                  onClick={handleSave}
-                  className="px-8 py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-bold rounded-2xl hover:shadow-2xl hover:shadow-purple-500/50 hover:-translate-y-1 transition-all duration-300 flex items-center gap-3"
-                >
-                  <Save className="w-5 h-5" />
-                  <span>Lưu thay đổi</span>
-                </button>
-              </div>
-            )}
-          </div>
+    <div className="min-h-screen bg-gray-50/50">
+      {/* 1. Cover Image & Header Area */}
+      <div className="relative h-64 bg-gradient-to-r from-slate-900 to-slate-800 overflow-hidden">
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20"></div>
+        <div className="absolute inset-0 flex items-center justify-center">
+            {/* Trang trí background */}
+            <div className="w-96 h-96 bg-indigo-500 rounded-full blur-[100px] opacity-20 absolute -top-20 -left-20"></div>
+            <div className="w-96 h-96 bg-purple-500 rounded-full blur-[100px] opacity-20 absolute -bottom-20 -right-20"></div>
         </div>
       </div>
 
-      {/* Toast Notification */}
-      {snack.open && (
-        <div className="fixed bottom-8 right-8 z-50 animate-slideIn">
-          <div className={`px-6 py-4 rounded-2xl shadow-2xl backdrop-blur-xl flex items-center gap-3 ${
-            snack.type === "success"
-              ? "bg-green-500 text-white"
-              : "bg-red-500 text-white"
-          }`}>
-            <CheckCircle className="w-6 h-6" />
-            <span className="font-bold">{snack.message}</span>
-          </div>
-        </div>
-      )}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative pb-12">
+        <div className="flex flex-col lg:flex-row gap-8">
+          
+          {/* --- LEFT COLUMN: Profile Card (Sticky) --- */}
+          <div className="w-full lg:w-1/3 xl:w-1/4 flex-shrink-0">
+            <div className="bg-white rounded-3xl shadow-xl shadow-gray-100/50 p-6 sticky top-8 border border-gray-100">
+              {/* Avatar */}
+              <div className="flex flex-col items-center">
+                <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
+                  <div className="w-32 h-32 rounded-full p-1 bg-white shadow-lg">
+                    <img
+                      src={formData.avatar || "https://via.placeholder.com/150"}
+                      alt="Avatar"
+                      className="w-full h-full rounded-full object-cover"
+                    />
+                  </div>
+                  <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 backdrop-blur-[2px] m-1">
+                    <Camera className="text-white w-8 h-8" />
+                  </div>
+                  <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileChange} accept="image/*" />
+                </div>
+                
+                <h2 className="mt-4 text-xl font-bold text-gray-900">{formData.name}</h2>
+                <p className="text-gray-500 font-medium text-sm">{formData.occupation}</p>
+                
+                <div className="flex items-center gap-2 mt-2 px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-bold border border-green-100">
+                  <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                  Available for work
+                </div>
+              </div>
 
-      <style jsx>{`
-        @keyframes slideIn {
-          from {
-            transform: translateX(100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateX(0);
-            opacity: 1;
-          }
-        }
-        .animate-slideIn {
-          animation: slideIn 0.3s ease-out;
-        }
-      `}</style>
+              {/* Stats / Quick Info */}
+              <div className="mt-8 space-y-4 pt-6 border-t border-gray-100">
+                <div className="flex items-center gap-3 text-gray-600">
+                  <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500">
+                    <Mail size={16} />
+                  </div>
+                  <span className="text-sm truncate font-medium">{formData.email}</span>
+                </div>
+                <div className="flex items-center gap-3 text-gray-600">
+                  <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500">
+                    <MapPin size={16} />
+                  </div>
+                  <span className="text-sm truncate font-medium">{formData.address}</span>
+                </div>
+                <div className="flex items-center gap-3 text-gray-600">
+                  <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500">
+                    <Building size={16} />
+                  </div>
+                  <span className="text-sm truncate font-medium">{formData.company}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* --- RIGHT COLUMN: Editor Forms --- */}
+          <div className="flex-1">
+            <div className="bg-white rounded-3xl shadow-xl shadow-gray-100/50 border border-gray-100 overflow-hidden">
+              
+              {/* Tab Navigation */}
+              <div className="flex flex-wrap gap-2 p-4 border-b border-gray-100 bg-white sticky top-0 z-10">
+                <TabButton 
+                  active={activeTab === 'general'} 
+                  onClick={() => setActiveTab('general')} 
+                  icon={User} 
+                  label="Thông tin chung" 
+                />
+                <TabButton 
+                  active={activeTab === 'work'} 
+                  onClick={() => setActiveTab('work')} 
+                  icon={Briefcase} 
+                  label="Công việc" 
+                />
+                <TabButton 
+                  active={activeTab === 'social'} 
+                  onClick={() => setActiveTab('social')} 
+                  icon={Globe} 
+                  label="Mạng xã hội" 
+                />
+              </div>
+
+              {/* Form Content */}
+              <div className="p-6 lg:p-10 min-h-[500px]">
+                
+                {/* TAB: GENERAL */}
+                {activeTab === 'general' && (
+                  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <InputGroup label="Họ và tên" icon={User} value={formData.name} onChange={(e) => handleChange(e, 'name')} />
+                      <InputGroup label="Email" icon={Mail} type="email" value={formData.email} onChange={(e) => handleChange(e, 'email')} disabled />
+                      <InputGroup label="Số điện thoại" icon={Phone} type="tel" value={formData.phone} onChange={(e) => handleChange(e, 'phone')} />
+                      <InputGroup label="Ngày sinh" icon={Calendar} type="date" value={formData.birthday} onChange={(e) => handleChange(e, 'birthday')} />
+                      <div className="md:col-span-2">
+                        <InputGroup label="Địa chỉ" icon={MapPin} value={formData.address} onChange={(e) => handleChange(e, 'address')} />
+                      </div>
+                      <div className="md:col-span-2">
+                         <label className="text-sm font-semibold text-gray-700 mb-2 block">Giới thiệu bản thân</label>
+                         <textarea
+                            rows={4}
+                            className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all resize-none font-medium text-gray-900"
+                            placeholder="Viết đôi dòng về bạn..."
+                            value={formData.bio}
+                            onChange={(e) => handleChange(e, 'bio')}
+                         />
+                         <p className="text-xs text-gray-400 mt-2 text-right">Tối đa 500 ký tự</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB: WORK */}
+                {activeTab === 'work' && (
+                  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <InputGroup label="Nghề nghiệp / Chức danh" icon={Briefcase} value={formData.occupation} onChange={(e) => handleChange(e, 'occupation')} />
+                        <InputGroup label="Công ty" icon={Building} value={formData.company} onChange={(e) => handleChange(e, 'company')} />
+                        <div className="md:col-span-2">
+                          <InputGroup label="Website cá nhân / Portfolio" icon={Globe} value={formData.website} onChange={(e) => handleChange(e, 'website')} placeholder="https://..." />
+                        </div>
+                     </div>
+                     
+                     <div className="bg-blue-50 p-6 rounded-2xl border border-blue-100 mt-6">
+                        <h4 className="text-blue-800 font-bold mb-2 flex items-center gap-2">
+                            <CheckCircle size={18} />
+                            Trạng thái công việc
+                        </h4>
+                        <p className="text-blue-600 text-sm mb-4">
+                            Bật tùy chọn này để nhà tuyển dụng biết bạn đang sẵn sàng đón nhận cơ hội mới.
+                        </p>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" className="sr-only peer" defaultChecked />
+                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                            <span className="ml-3 text-sm font-medium text-gray-900">Đang tìm việc</span>
+                        </label>
+                     </div>
+                  </div>
+                )}
+
+                {/* TAB: SOCIAL */}
+                {activeTab === 'social' && (
+                   <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                      <InputGroup label="Facebook" icon={Facebook} value={formData.facebook} onChange={(e) => handleChange(e, 'facebook')} placeholder="Username" />
+                      <InputGroup label="LinkedIn" icon={Linkedin} value={formData.linkedin} onChange={(e) => handleChange(e, 'linkedin')} placeholder="Profile URL" />
+                      <InputGroup label="Twitter / X" icon={Twitter} value={formData.twitter} onChange={(e) => handleChange(e, 'twitter')} placeholder="@username" />
+                      <InputGroup label="Instagram" icon={Instagram} value={formData.instagram} onChange={(e) => handleChange(e, 'instagram')} placeholder="@username" />
+                      <InputGroup label="GitHub" icon={Github} value={formData.github} onChange={(e) => handleChange(e, 'github')} placeholder="Username" />
+                   </div>
+                )}
+
+              </div>
+
+              {/* Action Footer */}
+              <div className="p-6 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
+                 <p className="text-sm text-gray-500 italic hidden sm:block">
+                    Lần cập nhật cuối: Hôm qua
+                 </p>
+                 <div className="flex gap-4 w-full sm:w-auto">
+                    <button 
+                        className="flex-1 sm:flex-none px-6 py-3 rounded-xl font-bold text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all"
+                        onClick={() => alert("Đã hủy thay đổi")}
+                    >
+                        Hủy
+                    </button>
+                    <button 
+                        onClick={handleSubmit}
+                        disabled={isSaving}
+                        className="flex-1 sm:flex-none px-8 py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                    >
+                        {isSaving ? (
+                            <>
+                                <Loader2 className="animate-spin" size={20} />
+                                Đang lưu...
+                            </>
+                        ) : (
+                            <>
+                                <Save size={20} />
+                                Lưu thay đổi
+                            </>
+                        )}
+                    </button>
+                 </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
     </div>
   );
 }
